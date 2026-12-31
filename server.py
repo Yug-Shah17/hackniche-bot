@@ -344,13 +344,20 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", mime + "; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(value)))
+        ancestors = (
+            "'self' https://huggingface.co https://*.hf.space"
+            if os.getenv("RELAY_PUBLIC_DEMO") == "1"
+            else "'none'"
+        )
         self.send_header(
-            "Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'"
+            "Content-Security-Policy", f"default-src 'self'; frame-ancestors {ancestors}"
         )
         self.end_headers()
         self.wfile.write(value)
 
     def local(self):
+        if os.getenv("RELAY_PUBLIC_DEMO") == "1":
+            return True
         return self.headers.get("Host") in [
             f"{host}:{self.server.server_port}" for host in ("127.0.0.1", "localhost")
         ]
@@ -426,6 +433,8 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     configure(os.getenv("RELAY_EDITION", "5.0"))
     initialize(sample=True)
-    httpd = ThreadingHTTPServer(("127.0.0.1", 8765), Handler)
-    print("HackNiche demo · http://127.0.0.1:8765", flush=True)
+    host = os.getenv("HOST", "127.0.0.1")
+    port = int(os.getenv("PORT", "8765"))
+    httpd = ThreadingHTTPServer((host, port), Handler)
+    print(f"HackNiche demo · http://{host}:{port}", flush=True)
     httpd.serve_forever()
