@@ -6,7 +6,7 @@ WORKDIR /app
 RUN pip install --no-cache-dir numpy onnxruntime tokenizers
 
 COPY --chown=user:user . /app
-RUN python model_files.py && chown -R user:user /app/.models
+RUN python model_files.py && chown -R user:user /app
 
 USER user
 
