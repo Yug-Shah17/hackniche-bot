@@ -2,6 +2,7 @@ import json
 import os
 import re
 import sqlite3
+import sys
 import time
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -79,6 +80,8 @@ def initialize(sample=False):
           id INTEGER PRIMARY KEY REFERENCES messages(id), owner TEXT, reply INTEGER);
         CREATE TABLE IF NOT EXISTS outbox(
           id INTEGER PRIMARY KEY REFERENCES messages(id), recipient TEXT, body TEXT);
+        CREATE TABLE IF NOT EXISTS outbox_sent(
+          id INTEGER PRIMARY KEY REFERENCES outbox(id), remote TEXT);
         """)
         db.executescript(moderation.SCHEMA)
         db.executescript(approvals.SCHEMA)
@@ -217,6 +220,41 @@ def clean(data):
     if not isinstance(body, str) or not 1 <= len(body.strip()) <= 1000:
         raise ValueError
     return body.strip()
+
+
+def flush_outbox(transport=cloud.urlopen):
+    """Deliver unsent numeric-recipient outbox rows via WhatsApp Cloud API when WA_SEND=1."""
+    if os.getenv("WA_SEND") != "1":
+        return []
+    phone = os.getenv("WA_PHONE_ID", "")
+    token = os.getenv("WA_ACCESS_TOKEN", "")
+    version = os.getenv("WA_API_VERSION", "v22.0")
+    if not (phone and token):
+        return []
+    with closing(sqlite3.connect(DB, timeout=8)) as db:
+        rows = db.execute(
+            """SELECT id, recipient, body FROM outbox
+               WHERE id NOT IN (SELECT id FROM outbox_sent) ORDER BY id"""
+        ).fetchall()
+    sent = []
+    for oid, recipient, body in rows:
+        if not recipient.isdigit():
+            continue
+        try:
+            remote = cloud.send(
+                phone, recipient, body, version, token, transport=transport
+            )
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            print(f"WhatsApp delivery failed for outbox {oid}: {exc}", file=sys.stderr, flush=True)
+            continue
+        with closing(sqlite3.connect(DB, timeout=8)) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            db.execute(
+                "INSERT OR IGNORE INTO outbox_sent(id, remote) VALUES(?, ?)",
+                (oid, str(remote)),
+            )
+        sent.append((oid, remote))
+    return sent
 
 
 def execute(route, data):
@@ -419,7 +457,10 @@ class Handler(BaseHTTPRequestHandler):
                     "/reply",
                 ):
                     raise ValueError
-            self.respond(execute(self.path, data))
+            result = execute(self.path, data)
+            if self.path in ("/webhook", "/reply") and os.getenv("WA_SEND") == "1":
+                flush_outbox()
+            self.respond(result)
         except PermissionError:
             self.respond({}, 403)
         except (ValueError, KeyError, TypeError, AttributeError):
