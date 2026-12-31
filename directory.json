@@ -1,0 +1,411 @@
+{
+  "leads": [
+    [
+      "Vanshita Shah",
+      "Lead",
+      "https://www.linkedin.com/in/vanshita-shah-246224237"
+    ],
+    [
+      "Chintan Dodia",
+      "Co-Lead",
+      "https://www.linkedin.com/in/chintan-dodia"
+    ],
+    [
+      "Sania Valiyani",
+      "Secretary",
+      "https://www.linkedin.com/in/sania-valiyani-9a714528b/"
+    ],
+    [
+      "Aayush Trada",
+      "Co-Secretary",
+      "https://www.linkedin.com/in/aayush-trada-b4358328b/"
+    ],
+    [
+      "Parv Siria",
+      "Treasurer",
+      "https://www.linkedin.com/in/parv-siria"
+    ],
+    [
+      "Jainam Gala",
+      "Technical Head - Development",
+      "https://linkedin.com/in/jainamm-gala"
+    ],
+    [
+      "Pranay Khandagle",
+      "ML Head",
+      "https://www.linkedin.com/in/pranay-khandagle"
+    ],
+    [
+      "Anurag Mohan Bonde",
+      "Marketing Head",
+      "https://www.linkedin.com/in/anurag-bonde-38a86428b/"
+    ],
+    [
+      "Daksh Goyal",
+      "Events Head",
+      "https://www.linkedin.com/in/daksh-goyal-975829282/"
+    ],
+    [
+      "Neha Patel",
+      "Creatives Head",
+      "https://www.linkedin.com/in/neha-patel-a70176306/"
+    ],
+    [
+      "Atharva Suresh Shewale",
+      "Creatives Head",
+      "https://www.linkedin.com/in/atharva-shewale-578249234"
+    ],
+    [
+      "Chitra Bhaskar",
+      "Creatives Head",
+      "https://www.linkedin.com/in/chitra-bhaskar-b50184297"
+    ],
+    [
+      "Nidhi Gupta",
+      "Creatives Head",
+      ""
+    ],
+    [
+      "Vedant Samant",
+      "Logistics Head",
+      "https://www.linkedin.com/in/vedant-samant-9955741b2"
+    ],
+    [
+      "Poorva Sawant",
+      "Publicity Head",
+      "https://www.linkedin.com/in/poorva-sawant-3b42522b4"
+    ]
+  ],
+  "committee": [
+    [
+      "Himanshu Khairnar",
+      "Technical",
+      ""
+    ],
+    [
+      "Nash Gonsalves",
+      "Technical",
+      ""
+    ],
+    [
+      "Rudra Parmar",
+      "Technical",
+      ""
+    ],
+    [
+      "Dhruv Nilesh Save",
+      "Technical",
+      ""
+    ],
+    [
+      "Sarthak Savani",
+      "Technical",
+      ""
+    ],
+    [
+      "Ishwar Sudhakar Dalvi",
+      "Technical",
+      ""
+    ],
+    [
+      "Krupa Mehta",
+      "Technical",
+      ""
+    ],
+    [
+      "Heet Jain",
+      "Technical",
+      ""
+    ],
+    [
+      "Vishal Jignesh Chitroda",
+      "Technical",
+      ""
+    ],
+    [
+      "Nikhil Ravindranath Patil",
+      "Technical",
+      ""
+    ],
+    [
+      "Devansh Shah",
+      "Technical",
+      ""
+    ],
+    [
+      "Abdulqadar Hatim Manasawala",
+      "ML",
+      ""
+    ],
+    [
+      "Harsh Bagde",
+      "ML",
+      ""
+    ],
+    [
+      "Dhruv Bhagchandani",
+      "ML",
+      ""
+    ],
+    [
+      "Mohammad Shaikh",
+      "ML",
+      ""
+    ],
+    [
+      "Tirth Sheth",
+      "ML",
+      ""
+    ],
+    [
+      "Mahdi Jamani",
+      "ML",
+      ""
+    ],
+    [
+      "Sharvi Shah",
+      "ML",
+      ""
+    ],
+    [
+      "Hetanshi Poriya",
+      "ML",
+      ""
+    ],
+    [
+      "Manasi Sawant",
+      "ML",
+      ""
+    ],
+    [
+      "Manav Jain",
+      "ML",
+      ""
+    ],
+    [
+      "Aryan Satavlekar",
+      "Events & Logistics",
+      ""
+    ],
+    [
+      "Atharv Agrawal",
+      "Events & Logistics",
+      ""
+    ],
+    [
+      "Daksh Shah",
+      "Events & Logistics",
+      ""
+    ],
+    [
+      "Indraneel Samanta",
+      "Events & Logistics",
+      ""
+    ],
+    [
+      "Krish K",
+      "Events & Logistics",
+      ""
+    ],
+    [
+      "Krish Kubadia",
+      "Events & Logistics",
+      ""
+    ],
+    [
+      "Krisha Faria",
+      "Events & Logistics",
+      ""
+    ],
+    [
+      "Krutarth Arun Naik",
+      "Events & Logistics",
+      ""
+    ],
+    [
+      "Pranav Gowrisankar",
+      "Events & Logistics",
+      ""
+    ],
+    [
+      "Rohan Acharya",
+      "Events & Logistics",
+      ""
+    ],
+    [
+      "Shreya Chakraverty",
+      "Events & Logistics",
+      ""
+    ],
+    [
+      "Vena Mehta",
+      "Events & Logistics",
+      ""
+    ],
+    [
+      "Arumugvel Subramanian",
+      "Events & Logistics",
+      ""
+    ],
+    [
+      "Aastha Upadhyay",
+      "Publicity",
+      ""
+    ],
+    [
+      "Arushi Kumar",
+      "Publicity",
+      ""
+    ],
+    [
+      "Bhavik Sheth",
+      "Publicity",
+      ""
+    ],
+    [
+      "Harsh Parekh",
+      "Publicity",
+      ""
+    ],
+    [
+      "Himanshu Kothari",
+      "Publicity",
+      ""
+    ],
+    [
+      "Rutu Bauva",
+      "Publicity",
+      ""
+    ],
+    [
+      "Taher Hotelwala",
+      "Publicity",
+      ""
+    ],
+    [
+      "Vihaan Jatin Gala",
+      "Publicity",
+      ""
+    ],
+    [
+      "Sonal Dhonde",
+      "Creatives",
+      ""
+    ],
+    [
+      "Kavya Chauhan",
+      "Creatives",
+      ""
+    ],
+    [
+      "Sarthak Ajay Patwa",
+      "Creatives",
+      ""
+    ],
+    [
+      "Sarthak Patwa",
+      "Creatives",
+      ""
+    ],
+    [
+      "Soham Halder",
+      "Creatives",
+      ""
+    ],
+    [
+      "Jayesh Naik",
+      "Creatives",
+      ""
+    ],
+    [
+      "Mayank Hemnani",
+      "Creatives",
+      ""
+    ],
+    [
+      "Ayyam Parashar",
+      "Creatives",
+      ""
+    ],
+    [
+      "Sahil Gundetti",
+      "Creatives",
+      ""
+    ],
+    [
+      "Yug Raval",
+      "Creatives",
+      ""
+    ],
+    [
+      "Megh Parikh",
+      "Creatives",
+      ""
+    ],
+    [
+      "Aadit Jobanputra",
+      "Marketing",
+      ""
+    ],
+    [
+      "Aditya Sharma",
+      "Marketing",
+      ""
+    ],
+    [
+      "Devanshi Babariya",
+      "Marketing",
+      ""
+    ],
+    [
+      "Devendra Mote",
+      "Marketing",
+      ""
+    ],
+    [
+      "Devyani Kamat",
+      "Marketing",
+      ""
+    ],
+    [
+      "Dhairya Hansraj Mithiya",
+      "Marketing",
+      ""
+    ],
+    [
+      "Dhriti Garg",
+      "Marketing",
+      ""
+    ],
+    [
+      "Mishika Singh",
+      "Marketing",
+      ""
+    ],
+    [
+      "Parth Shah",
+      "Marketing",
+      ""
+    ],
+    [
+      "Pratham Mehta",
+      "Marketing",
+      ""
+    ],
+    [
+      "Rishit Lalan",
+      "Marketing",
+      ""
+    ],
+    [
+      "Vedanth Choudhary",
+      "Marketing",
+      ""
+    ],
+    [
+      "Vihaan Morvadiya",
+      "Marketing",
+      ""
+    ]
+  ]
+}

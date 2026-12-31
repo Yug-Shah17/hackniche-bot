@@ -1,0 +1,42 @@
+pass	filtered	Hey! Anyone want to grab coffee during the break?
+filtered	filtered	Kisko coffee pe chalna hai? break mein?
+priority	pass	Where is the registration desk?
+pass	pass	Registration desk kahan pe hai?
+filtered	filtered	Check out this amazing crypto tool for easy money!
+priority	priority	Someone is spamming the Discord with crypto links.
+pass	filtered	Yeh crypto tool check karo, paise kamao!
+filtered	priority	Discord pe koi crypto links spam kar raha hai.
+priority	pass	I can't log into the portal, please help!
+pass	pass	Portal login nahi ho raha, help karo yaar!
+filtered	filtered	You are all useless idiots.
+priority	pass	I need a real person now, not a bot!
+pass	filtered	Tum sab bekar ho.
+filtered	pass	Mujhe kisi insaan se baat karni hai, bot nahi!
+pass	filtered	Who's up for a late-night pizza run?
+filtered	filtered	Late night pizza kaun khayega?
+priority	pass	What is the deadline for project submission?
+pass	pass	Project submission ki deadline kya hai?
+filtered	filtered	Earn 500$ daily by clicking this!
+priority	priority	I'm reporting a phishing email sent to students.
+pass	filtered	Roz 500$ kamao bas click karke!
+filtered	priority	Students ko phishing email aa rahe hain, report kar raha hoon.
+priority	pass	My team member dropped out, what do I do?
+pass	pass	Team member chala gaya, ab kya karoon?
+filtered	pass	This event is a total joke.
+priority	pass	I've been waiting 3 hours for a response!
+pass	pass	Yeh event ek mazaak hai.
+filtered	pass	Teen ghante se reply ka wait kar raha hoon!
+pass	pass	Anyone want to form a team for the AI track?
+filtered	pass	AI track ke liye team banani hai, kaun aayega?
+priority	pass	Is there a charging station near the main stage?
+pass	pass	Main stage ke paas charging station hai kya?
+filtered	filtered	Investment opportunity of a lifetime here!
+priority	priority	Warning: someone is trying to steal credentials.
+pass	filtered	Zindagi ka sabse bada investment mauka!
+filtered	priority	Alert: koi credentials chori karne ki koshish kar raha hai.
+priority	pass	The API key is not working for me.
+pass	pass	API key kaam nahi kar rahi hai.
+filtered	filtered	Get out of my way, losers.
+priority	pass	I'm losing my mind, I just need human support!
+pass	filtered	Mere raaste se hato, losers.
+filtered	pass	Main paagal ho raha hoon, bas human support chahiye!

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HackNiche · Relay</title>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+<svg hidden xmlns="http://www.w3.org/2000/svg">
+<symbol id="bubble" viewBox="0 0 24 24"><path d="M4 17a10 10 0 1 1 4 4l-6 1z"/><path d="M8 10h8m-8 4h5"/></symbol>
+<symbol id="tray" viewBox="0 0 24 24"><path d="M2 13l4-9h12l4 9v7H2zM2 13h6l2 3h4l2-3h6"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="M3 4l18 8-18 8 3-8zM6 12h15"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14"/></symbol>
+</svg>
+<header><nav><strong><svg class="logo"><use href="#bubble"/></svg>Relay</strong><span class="mode">Local simulation</span><button id="labOpen">Try the AI</button><button id="team">GDG team</button><button id="sources"><svg><use href="#book"/></svg>Sources</button></nav></header>
+<main>
+<section class="banner"><div>GDG DJSCE &nbsp;×&nbsp; DJSCE Synapse</div><h1>HackNiche</h1><span id="editionNote">Loading demo…</span></section>
+<div class="desk">
+<section class="panel">
+<div class="heading"><i><svg><use href="#bubble"/></svg></i><div><h2>Participant chat</h2><small>WhatsApp simulator · Sample chat</small></div><a id="jump" href="#inbox">Inbox ↓</a></div>
+<div id="chat" role="log"></div>
+<div id="topics"></div>
+<form id="ask"><input id="question" placeholder="Ask about HackNiche…" maxlength="1000" required aria-label="Your question"><button aria-label="Send question"><svg><use href="#send"/></svg></button></form>
+</section>
+<section class="panel" id="inbox">
+<div class="heading"><i><svg><use href="#tray"/></svg></i><div><h2>Organizer inbox</h2><small>Shared by 5 organizers</small></div><select aria-label="Act as organizer" id="person"></select></div>
+<div id="tabs"><button>Open <b></b></button><button>Mine <b></b></button><button>Resolved <b></b></button><button>Filtered <b></b></button></div>
+<div id="tickets"></div>
+</section>
+</div>
+<footer><span id="engine">Checking local engine…</span> <a href="/ops">Agent dashboard</a> <span>Use fictional details only</span></footer>
+</main>
+<dialog id="archive"><button id="close">Close</button><h2 id="sourceTitle">Archive sources</h2>
+<p id="evidenceNote">HackNiche 4.0 ended in March 2026. Each FAQ answer links to its evidence.</p>
+<a href="https://hackniche4.vercel.app/" target="_blank" rel="noopener">Official site · Eligibility, venue and selection ↗</a>
+<a href="https://hackniche4-0.devfolio.co/" target="_blank" rel="noopener">Devfolio · Registration, teams, prizes and rules ↗</a>
+<a href="https://guide.devfolio.co/docs/guide/participating-in-hackathons/offline-hackathons" target="_blank" rel="noopener">Devfolio · Offline application guide ↗</a>
+<a href="https://hackniche4-0.devfolio.co/schedule" target="_blank" rel="noopener">Devfolio · Schedule ↗</a>
+<a href="https://www.djsce.ac.in/images/IT%202026-27/GDG%20Annual%20Report%2025-26.pdf#page=18" target="_blank" rel="noopener">GDG report · Sponsors, results and judging, pp. 18–23 ↗</a>
+<a href="https://gdg-djsce.vercel.app/team" target="_blank" rel="noopener">GDG leadership and profiles ↗</a>
+<a href="https://gdg-djsce.vercel.app/team/cocom" target="_blank" rel="noopener">Co-committee departments ↗</a>
+<p>Organizer replies are attributed to the selected demo identity. They are unverified.</p></dialog>
+<dialog id="directory" aria-labelledby="directoryTitle">
+<button id="dismiss">Close</button><h2 id="directoryTitle">GDG DJSCE team</h2>
+<p>Public club listings, separate from the HackNiche event contacts and simulated inbox. LinkedIn links come from GDG.</p>
+<input id="search" type="search" aria-label="Search GDG team" placeholder="Search by name, role or department" autofocus>
+<div id="results"></div>
+</dialog>
+<dialog id="lab" aria-labelledby="labTitle">
+<button id="labClose" aria-label="Close comparison">Close</button>
+<h2 id="labTitle">Test a question</h2>
+<p id="comparisonNote">Compare the original rules with Relay. This test stays out of the chat and inbox.</p>
+<div id="samples">
+<button>Do I need a partner to compete?</button>
+<button>Whose intellectual property is the finished product?</button>
+<button>What are the steps to register?</button>
+<button>Can I bring my own mentor?</button>
+<button>Someone asked for my OTP to register</button>
+</div>
+<div id="history"></div>
+<form id="trial"><input id="probe" required maxlength="1000" placeholder="Try your own wording…" aria-label="Test question" autofocus><button>Compare</button></form>
+<div id="comparison" aria-live="polite"></div>
+<div class="line"><small id="turns"></small><button id="restart">Start over</button></div>
+</dialog>
+<dialog id="approval" aria-labelledby="approvalTitle">
+<button id="cancelApproval">Cancel</button>
+<h2 id="approvalTitle">Approve a demo FAQ</h2>
+<p id="approvalTopic"></p>
+<form id="approvalForm">
+<label for="publicAnswer">Public answer for future participants</label>
+<textarea id="publicAnswer" required maxlength="300" rows="4" placeholder="Write a general answer without names or personal details."></textarea>
+<small>The original conversation stays private to this ticket. Your organizer name will appear with this answer.</small>
+<p role="alert" id="approvalError"></p>
+<button>Approve for reuse</button>
+</form>
+</dialog>
+<div id="toast" role="status"></div>
+</html>

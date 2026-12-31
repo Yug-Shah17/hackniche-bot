@@ -1,0 +1,50 @@
+broken|Team size:me plus my 2 friend that much people ok for one group
+broken|Venue:we come which college for doing hack
+broken|Registration:for apply money giving compulsory or zero
+broken|Sponsors:main company backing this event name tell
+broken|Eligibility:undergrad all years taking part allowed or no
+broken|Schedule:event starting day and ending day need for leave
+broken|Certificates:participate but no win get certificate also
+broken|Domains:which tech areas they giving for build
+broken|Participation:in final how much teams got selected total
+broken|Judging:judge see what things for picking best work
+hinglish|Venue:bhai actual mein pahunchna kidhar padega college ka naam bol
+hinglish|Team size:hum paanch dost ek hi squad bana sakte kya
+hinglish|Registration:entry ke liye jeb se kitne paise lagenge
+hinglish|Eligibility:degree ke pehle saal ke bacche bhi eligible hain na
+hinglish|Schedule:chhutti leni hai event kis din se kis din tak chalega
+hinglish|Sponsors:iska title sponsor kaun sa brand tha yaar
+hinglish|Organizers:ye hackathon kaun kaun si clubs milke karwa rahi hain
+hinglish|Prizes:second aane pe team ko kitna cash milta
+hinglish|Selection:pehle resume dekhenge ya seedha coding hai
+hinglish|Certificates:jeete nahi toh bhi certificate milega na
+typo|Registration:wats da regestration deadlne for applicatons
+typo|Team size:maximun memebrs alowed in a teem pls
+typo|Venue:exact locatoin of hackthon vanue plss
+typo|Sponsors:who wr the titlle sponsers for hackniche
+typo|Prizes:frist place przie ammount in rupees
+typo|Eligibility:whch undrgrads are eligble to particpate
+typo|Schedule:hackathn startng and endng dtaes please
+typo|Rules:ndaa and waivr need to be signd by shortlisted ppl
+typo|Domains:whch domians or traks r availble to bild in
+typo|Judging:wht r the judjing critera for projcts
+follow|Registration:where were applications accepted for hackniche|Registration:and when did they shut
+follow|Team size:what is the maximum team size here|Team size:could it just be me then
+follow|Prizes:how much money did first place take home|Prizes:aur teesre ko
+follow|Sponsors:which companies were sponsors at this hackathon|Sponsors:which of those did drinks
+follow|Schedule:what day did the hackathon begin on|Schedule:and finish kis time
+follow|Venue:where was hackniche conducted exactly|Venue:so could i do it from my bedroom
+follow|Registration:how much was the registration fee per head|Venue:change of topic where was it held
+follow|Selection:how many stages were there overall in hackniche|Selection:what did they check in the first one
+follow|Team size:how many students allowed in one group|Sponsors:actually who sponsored the whole thing
+follow|Certificates:did winners get certificates too|Certificates:and the ones who lost
+unknown|?:will my travel from Pune be reimbursed if shortlisted
+unknown|?:kya venue pe insulin rakhne ke liye fridge milega
+unknown|?:is the registration portal compatible with screen readers
+unknown|?:can participants borrow a spare laptop on campus
+unknown|?:does sponsor staff get a reserved parking slot
+unknown|?:kya team ka naam baad mein edit kar payenge
+unknown|?:is there a dedicated wifi network for demos
+unknown|?:can i receive my prize through my parents bank account
+unknown|?:do judges accept a recorded pitch if my mic breaks
+unknown|?:what is the replacement process for a misspelled certificate

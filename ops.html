@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent dashboard · Relay</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/ops.css">
+<script defer src="/ops.js"></script>
+<header><nav><strong>Relay <small> / HackNiche 5.0</small></strong><a href="/">Back to demo ↗</a></nav></header>
+<main>
+<section class="banner"><div>LOCAL WORKSPACE</div><h1>Agent dashboard</h1><p id="progress">Loading checkpoints…</p></section>
+<div class="tools"><span role="status" id="sync">Reading run history…</span><button id="refresh">↻ Refresh</button></div>
+<div class="grid">
+<section class="box"><h2>Release checkpoints</h2><div id="stages"></div></section>
+<section class="box" id="detail" aria-live="polite"></section>
+</div>
+<section class="box history"><div class="tools"><h2>Oppi activity</h2><span id="count"></span></div>
+<p id="cost"></p>
+<div id="jobs"></div>
+<p class="fine">Latest 30 assignments · Estimates include prior recorded calls. Missing costs are excluded. No billing connection.</p>
+</section>
+</main></html>

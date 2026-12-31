@@ -1,0 +1,224 @@
+{
+  "summary": {
+    "edition": "4.0 archive for 5.0 preview",
+    "core_topics": 17,
+    "known_total": 60,
+    "known_routing": {
+      "answer": 35,
+      "handoff": 23,
+      "miss": 2
+    },
+    "frozen": 60,
+    "split": {
+      "supported": 20,
+      "followup": 10,
+      "unknown": 10,
+      "spam": 10,
+      "report": 5,
+      "ambiguous": 5
+    },
+    "unseen_scored": false,
+    "confirmed_5_0_facts": 0
+  },
+  "scope": "Snapshot of local source mappings. Known tests score topic decisions, including handoffs. They do not verify answer text or live availability.",
+  "facts": [
+    {
+      "topic": "Registration",
+      "section": "Devfolio · Overview",
+      "urls": [
+        "https://hackniche4-0.devfolio.co/",
+        "https://hackniche4-0.devfolio.co/schedule",
+        "https://guide.devfolio.co/docs/guide/participating-in-hackathons/offline-hackathons"
+      ],
+      "record": "Applications closed. Registration was free on Devfolio from 24 February to 18 March 2026 at 11:59 pm IST. https://hackniche4-0.devfolio.co/schedule"
+    },
+    {
+      "topic": "Eligibility",
+      "section": "Event FAQ · Am I eligible?",
+      "urls": [
+        "https://hackniche4.vercel.app/"
+      ],
+      "record": "All undergraduate students were eligible for HackNiche 4.0."
+    },
+    {
+      "topic": "Team size",
+      "section": "Devfolio · Team size",
+      "urls": [
+        "https://hackniche4-0.devfolio.co/"
+      ],
+      "record": "Teams had 2–4 students. Solo entries were outside the listed team size."
+    },
+    {
+      "topic": "Schedule",
+      "section": "Devfolio · Schedule",
+      "urls": [
+        "https://hackniche4-0.devfolio.co/schedule"
+      ],
+      "record": "Devfolio listed 25 March 2026 at 11 am to 26 March at 10:15 am IST. The organizers described this as a 24-hour hackathon. https://hackniche4.vercel.app/"
+    },
+    {
+      "topic": "Rules",
+      "section": "Devfolio · Note and Rules",
+      "urls": [
+        "https://hackniche4-0.devfolio.co/"
+      ],
+      "record": "Devfolio’s code of conduct applied. Shortlisted participants had to sign a waiver and NDA. The listing assigned ownership of all submitted solutions to DJSCE Synapse and GDG DJSCE."
+    },
+    {
+      "topic": "Venue",
+      "section": "Event site · About and Contact",
+      "urls": [
+        "https://hackniche4.vercel.app/"
+      ],
+      "record": "The event was offline at DJ Sanghvi College of Engineering, Vile Parle, Mumbai, opposite Cooper Hospital."
+    },
+    {
+      "topic": "Prizes",
+      "section": "Devfolio · Prizes",
+      "urls": [
+        "https://hackniche4-0.devfolio.co/"
+      ],
+      "record": "The three listed places were ₹50,000, ₹30,000 and ₹20,000 respectively (₹1 lakh total). Devfolio also advertised $300, $150 and $75 in winner credits, Featherless AI inference for participants and one month of n8n Cloud Pro per team.\nGDG also reports goodies and certificates of excellence for top teams. https://www.djsce.ac.in/images/IT%202026-27/GDG%20Annual%20Report%2025-26.pdf#page=18"
+    },
+    {
+      "topic": "Domains",
+      "section": "Devfolio · Domains",
+      "urls": [
+        "https://hackniche4-0.devfolio.co/"
+      ],
+      "record": "The listed domains were AI, machine learning and web app development."
+    },
+    {
+      "topic": "Selection",
+      "section": "Event site · About",
+      "urls": [
+        "https://hackniche4.vercel.app/",
+        "https://www.djsce.ac.in/images/IT%202026-27/GDG%20Annual%20Report%2025-26.pdf#page=19"
+      ],
+      "record": "Two stages overall — résumé screening and an offline build. The on-site schedule shows two mentoring rounds and two evaluation rounds.\nHackNiche 4.0 · March 2026 (IST)\nMentoring round 1 — 25 March, 7:00 pm\nMentoring round 2 — 26 March, 1:00 am\nJudging round 1 — 26 March, 10:30 am to noon\nRound 1 judging results — 26 March, 12:30 pm\nJudging round 2 — 26 March, 1:30 pm\nhttps://www.djsce.ac.in/images/IT%202026-27/GDG%20Annual%20Report%2025-26.pdf#page=19"
+    },
+    {
+      "topic": "Certificates",
+      "section": "Event FAQ · Swag and prizes",
+      "urls": [
+        "https://hackniche4.vercel.app/"
+      ],
+      "record": "The event FAQ promised certificates and swag for participants and winners."
+    },
+    {
+      "topic": "Sponsors",
+      "section": "GDG annual report · pp. 18–19",
+      "urls": [
+        "https://www.djsce.ac.in/images/IT%202026-27/GDG%20Annual%20Report%2025-26.pdf#page=18"
+      ],
+      "record": "GDG listed 10 sponsors. Vartul was the title sponsor. n8n, v0 and Google Cloud provided in-kind support. KLAW supplied snacks, ETTaRRA beverages, Red Bull energy drinks, Supply6 supplements and Urban Platter gifts. Featherless.ai supported inference."
+    },
+    {
+      "topic": "Winners",
+      "section": "GDG annual report · Winners, p. 23",
+      "urls": [
+        "https://www.djsce.ac.in/images/IT%202026-27/GDG%20Annual%20Report%2025-26.pdf#page=23",
+        "https://hackniche4-0.devfolio.co/"
+      ],
+      "record": "The three listed places were ₹50,000, ₹30,000 and ₹20,000 respectively (₹1 lakh total). https://hackniche4-0.devfolio.co/\nThe report shows three prize cheques. I couldn’t verify the individual headcount or team names."
+    },
+    {
+      "topic": "Judging",
+      "section": "GDG annual report · Outcomes, p. 18",
+      "urls": [
+        "https://www.djsce.ac.in/images/IT%202026-27/GDG%20Annual%20Report%2025-26.pdf#page=18"
+      ],
+      "record": "The judges considered innovation, feasibility and impact. GDG reports over 4,000 registrations and 39 shortlisted teams with 143 participants."
+    },
+    {
+      "topic": "Evaluation rounds",
+      "section": "GDG annual report · Event schedule, p. 19",
+      "urls": [
+        "https://www.djsce.ac.in/images/IT%202026-27/GDG%20Annual%20Report%2025-26.pdf#page=19"
+      ],
+      "record": "There were two mentoring rounds and two judging rounds on campus.\nHackNiche 4.0 · March 2026 (IST)\nMentoring round 1 — 25 March, 7:00 pm\nMentoring round 2 — 26 March, 1:00 am\nJudging round 1 — 26 March, 10:30 am to noon\nRound 1 judging results — 26 March, 12:30 pm\nJudging round 2 — 26 March, 1:30 pm"
+    },
+    {
+      "topic": "Participation",
+      "section": "GDG annual report · p. 18",
+      "urls": [
+        "https://www.djsce.ac.in/images/IT%202026-27/GDG%20Annual%20Report%2025-26.pdf#page=18"
+      ],
+      "record": "GDG recorded over 4,000 registrations. It selected 39 teams comprising 143 participants."
+    },
+    {
+      "topic": "Organizers",
+      "section": "Devfolio · Event contacts",
+      "urls": [
+        "https://hackniche4-0.devfolio.co/",
+        "https://hackniche4.vercel.app/"
+      ],
+      "record": "GDG DJSCE and DJSCE Synapse organized HackNiche 4.0. Devfolio named Sanmesh Desai and Vanshita Shah for queries. The event site listed Sanmesh Desai and Chintan Dodia. https://hackniche4.vercel.app/\nFor GDG roles and LinkedIn links, ask for the GDG team."
+    },
+    {
+      "topic": "About",
+      "section": "Devfolio · Overview",
+      "urls": [
+        "https://hackniche4-0.devfolio.co/"
+      ],
+      "record": "HackNiche 4.0 was a national hackathon hosted by DJSCE Synapse and GDG DJSCE on 25–26 March 2026."
+    }
+  ],
+  "registration_guide": {
+    "steps": "Devfolio’s usual steps for offline events\n1. Open the event on Devfolio and sign in.\n2. Review profile sharing and complete the application form.\n3. Create a team or join with an invite code. The 4.0 team size was 2–4.\n4. Once everyone joins, the team admin submits the application for review.",
+    "url": "https://guide.devfolio.co/docs/guide/participating-in-hackathons/offline-hackathons"
+  },
+  "onsite": {
+    "sessions_ist": {
+      "Mentoring 1": "25 March, 7:00 pm",
+      "Mentoring 2": "26 March, 1:00 am",
+      "Judging 1": "26 March, 10:30 am to noon",
+      "Results 1": "26 March, 12:30 pm",
+      "Judging 2": "26 March, 1:30 pm"
+    },
+    "urls": [
+      "https://www.djsce.ac.in/images/IT%202026-27/GDG%20Annual%20Report%2025-26.pdf#page=17",
+      "https://www.djsce.ac.in/images/IT%202026-27/GDG%20Annual%20Report%2025-26.pdf#page=19"
+    ],
+    "caveat": "The report timetable extends beyond Devfolio's published event end."
+  },
+  "directory": {
+    "public_snapshot": [
+      "https://gdg-djsce.vercel.app/team",
+      "https://gdg-djsce.vercel.app/team/cocom"
+    ],
+    "scope": "Club profiles only. Staffing and current terms unconfirmed."
+  },
+  "gaps": [
+    "5.0 dates, rules and registration link",
+    "Undocumented participant exceptions",
+    "Personal application and payment status",
+    "Public winner names",
+    "Current staff roster"
+  ],
+  "known_misses": [
+    {
+      "input": "Is it an online meet?",
+      "expected": "Venue",
+      "actual": "UNKNOWN"
+    },
+    {
+      "input": "How will the winners be picked?",
+      "expected": "Judging",
+      "actual": "UNKNOWN"
+    }
+  ],
+  "preview_probes": {
+    "Is it an online meet?": null,
+    "How will the winners be picked?": null,
+    "when does the round 1 hapen.": [
+      "Round schedule",
+      "https://www.djsce.ac.in/images/IT%202026-27/GDG%20Annual%20Report%2025-26.pdf#page=19"
+    ],
+    "what are the steps to register": [
+      "Registration",
+      "https://guide.devfolio.co/docs/guide/participating-in-hackathons/offline-hackathons"
+    ]
+  },
+  "holdout_sha256": "4bae69227d9b5c91c2e88170153ff78dee281a285b40e5675d584286fc494b62"
+}
