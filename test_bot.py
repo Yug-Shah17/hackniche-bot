@@ -321,7 +321,7 @@ class BotTests(unittest.TestCase):
             "Did I register on Devfolio?",
         ]:
             message = self.call("/ask", {"body": q})[1]["messages"][-1]
-            self.assertIn("demo organizers", message["body"])
+            self.assertIn("saved for review", message["body"])
 
     @patch.object(server, "PREVIEW", True)
     @patch.dict(
@@ -365,7 +365,7 @@ class BotTests(unittest.TestCase):
         self.assertIn("team admin", rows[0][1])
         self.assertIn("guide.devfolio.co", rows[0][1])
         self.assertIn("18 March", rows[1][1])
-        self.assertIn("demo organizers", rows[2][1])
+        self.assertIn("saved for review", rows[2][1])
         self.assertIn("Checking now.", rows[3][1])
         sent = []
 
@@ -376,8 +376,10 @@ class BotTests(unittest.TestCase):
         for recipient, text in rows:
             cloud.send("123", recipient, text, "v1.0", "fixture", transport)
         self.assertEqual([msg["to"] for msg in sent], ["456"] * 4)
-        for msg in sent:
-            self.assertIn("5.0 preview", msg["text"]["body"])
+        for msg in sent[:2]:
+            self.assertIn("4.0", msg["text"]["body"])
+        self.assertIn("saved for review", sent[2]["text"]["body"])
+        self.assertIn("Checking now.", sent[3]["text"]["body"])
 
     def test_send_mock(self):
         def transport(req, timeout):
@@ -463,7 +465,7 @@ class BotTests(unittest.TestCase):
                 ).fetchall()
                 self.assertEqual(len(messages), 2)
                 self.assertIn("2–4", messages[0][0])
-                self.assertIn("organizers", messages[1][0])
+                self.assertIn("saved for review", messages[1][0])
             self.assertEqual(
                 db.execute(
                     "SELECT sum(copies) FROM intake WHERE held IS NOT NULL"

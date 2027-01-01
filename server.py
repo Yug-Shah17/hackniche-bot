@@ -123,11 +123,11 @@ def post(db, guest, sender, body, url=None, label=None, external=None):
             if PREVIEW and sender == "HackNiche"
             else sender
         )
-        text = f"{edition} · {name}\n{body}"
+        text = (
+            body if name in {"Hackline", "HackNiche"} else f"{name}\n{body}"
+        ) if PREVIEW else f"{edition} · {name}\n{body}"
         if url or label:
             text += f"\n{label} — {url}" if url else f"\n{label}"
-            if os.getenv("HACKLINE_PRIVATE_TEST") != "1":
-                text += "\nReply HUMAN within 15 minutes for organizer review."
         db.execute("INSERT INTO outbox VALUES(?,?,?)", (mid, guest, text))
     return mid
 
@@ -165,7 +165,7 @@ def handoff(db, guest, mid, info, challenge=False):
         not reason or reason in {moderation.PRIORITY, moderation.OVERFLOW}
     ):
         body = (
-            "I saved this question locally for the private test group."
+            "Your question is saved for organizer review."
             if (
                 guest.startswith("tg:") and os.getenv("HACKLINE_PRIVATE_TG_GROUP") == "1"
             ) or (
@@ -173,7 +173,7 @@ def handoff(db, guest, mid, info, challenge=False):
                 and os.getenv("HACKLINE_SINGLE_ORGANIZER_TEST") == "1"
                 and group_flow.telegram_bridge()[0] is not None
             )
-            else "I saved this question locally for the demo. No organizer was notified."
+            else "Your question was saved locally. No organizer was notified."
         )
         if reason == moderation.PRIORITY:
             body += " For urgent help, contact someone on site directly."
@@ -235,7 +235,7 @@ def ask(db, question, guest=GUEST, external=None, inbound_at=None):
                 db,
                 guest,
                 "Hackline",
-                "Hi! I’m Hackline, an independent student demo by Yug Shah. "
+                "Hi! I’m Hackline, an independent student project by Yug Shah. "
                 "Ask me about team size, eligibility or registration. "
                 "I use HackNiche 4.0 examples. HackNiche 5.0 details are unconfirmed.",
             )
@@ -470,7 +470,7 @@ def execute(route, data, *, session=None):
                                coalesce(i.priority,0) AS priority,
                                coalesce(i.copies,1) AS copies,
                                (SELECT count(*) FROM intake k WHERE k.parent=t.id) AS updates,
-                               CASE WHEN q.guest='local' THEN 'Demo participant' ELSE 'WhatsApp' END AS channel
+                               CASE WHEN q.guest='local' THEN 'Participant' ELSE 'WhatsApp' END AS channel
                         FROM tickets t JOIN messages q ON q.id=t.id
                         LEFT JOIN approvals f ON f.id=t.id AND f.active=1
                         LEFT JOIN messages a ON a.id=t.reply LEFT JOIN intake i ON i.id=t.id

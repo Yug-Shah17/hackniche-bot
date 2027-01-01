@@ -9,10 +9,10 @@ from routing import decide
 EDITION = re.compile(
     r"\b(?:hack ?niche\s*5(?:\.0)?|5\.0|(?:the )?(?:upcoming|next) edition)\b"
 )
-INTRO = "This 5.0 preview uses 4.0 examples. I have no confirmed 5.0 details."
-PORTAL = "The 5.0 demo uses Devfolio. I don’t have a verified 5.0 registration link."
+INTRO = "These are HackNiche 4.0 examples. The 5.0 details are unconfirmed."
+PORTAL = "I don’t have a verified 5.0 registration link."
 DATES = "5.0 dates are unconfirmed here. These are 4.0 examples."
-WAIT = "I can’t confirm that for HackNiche 5.0. I’ve saved your question for the demo organizers to review."
+WAIT = "I can’t confirm that. Your question has been saved for review."
 
 
 def describe(fact):

@@ -176,7 +176,7 @@ function renderInbox() {
       card.append(el('p',t.reply,'reply'))
       if (t.approved) card.append(el('p','Active FAQ · '+t.candidate+'\n'+t.approved,'publicCopy'))
       if (t.candidate && t.owner===owner) {
-        const action=el('button',t.approved?'Withdraw FAQ':'Create demo FAQ','faqAction')
+        const action=el('button',t.approved?'Withdraw FAQ':'Create sample FAQ','faqAction')
         action.onclick=async()=>{
           if(t.approved) {
             if(await request('/withdraw',{id:t.id,owner})) toast('FAQ withdrawn for future questions')
@@ -248,8 +248,8 @@ async function request(path='/state',data) {
       document.querySelector('h1').textContent = edition
       $('question').placeholder = 'Ask about '+edition+'…'
       $('editionNote').textContent = state.preview
-        ? '4.0 sample data · 5.0 details unconfirmed'
-        : '25–26 March 2026 · Historical demo'
+        ? 'Sources: HackNiche 4.0 · 5.0 details unconfirmed'
+        : '25–26 March 2026 · Historical archive'
       if (state.preview) {
         $('sourceTitle').textContent = 'Sources for the 5.0 preview'
         $('evidenceNote').textContent = 'All dates, teams, rules, prizes, sponsors and contacts are examples from HackNiche 4.0 or the GDG directory. No 5.0 details or registration link have been verified here.'

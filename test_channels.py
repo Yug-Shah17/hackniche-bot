@@ -160,7 +160,7 @@ class ChannelsTest(unittest.TestCase):
             server.flush_outbox(transport)
         self.assertEqual([call["to"] for call in calls], ["12345"])
         greeting = calls[0]["text"]["body"]
-        self.assertIn("Hackline, an independent student demo by Yug Shah", greeting)
+        self.assertIn("Hackline, an independent student project by Yug Shah", greeting)
         self.assertIn("HackNiche 4.0 examples", greeting)
         self.assertIn("5.0 details are unconfirmed", greeting)
 
@@ -311,6 +311,22 @@ class ChannelsTest(unittest.TestCase):
             os.environ["HACKLINE_PRIVATE_TEST"] = "0"
             self.assertEqual(group_flow.telegram_bridge(), (None, frozenset()))
 
+    def test_telegram_answer_is_concise_and_sourced(self):
+        sent = []
+        relay = telegram_bot.TelegramRelay(
+            "dummy", api=lambda method, data: sent.append(data["text"]) or {"message_id": 1}
+        )
+        relay.handle_update({
+            "update_id": 1,
+            "message": {"chat": {"type": "private", "id": 302}, "text": "Team size"},
+        })
+        self.assertEqual(len(sent), 1)
+        self.assertIn("4.0", sent[0])
+        self.assertIn("2–4", sent[0])
+        self.assertIn("https://", sent[0])
+        self.assertNotIn("demo", sent[0].lower())
+        self.assertNotIn("HackNiche 5.0 preview · 4.0 sample data ·", sent[0])
+
     def test_telegram_private_greeting(self):
         sent = []
         relay = telegram_bot.TelegramRelay(
@@ -457,7 +473,7 @@ class ChannelsTest(unittest.TestCase):
             {"update_id": 1, "message": {"chat": {"id": 501, "type": "private"}, "text": "/start"}}
         )
         self.assertEqual(sent[-1][0], 501)
-        self.assertIn("HackNiche 5.0 preview", sent[-1][1])
+        self.assertIn("5.0 details are unconfirmed", sent[-1][1])
 
         # 2. FAQ DM -> answered directly, no group post
         sent.clear()

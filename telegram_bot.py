@@ -22,10 +22,8 @@ CREATE TABLE IF NOT EXISTS tg_group_posts(
 """
 
 WELCOME = (
-    "Hackline · HackNiche 5.0 preview · 4.0 sample data\n"
-    "Independent demo by Yug Shah. No 5.0 details are confirmed.\n"
-    "Try “Team size”, then “What about five?” or ask who organized HackNiche. "
-    "Use fictional details only."
+    "Hi, I’m Hackline by Yug Shah. Ask about HackNiche.\n"
+    "Sources are from HackNiche 4.0; 5.0 details are unconfirmed."
 )
 
 TARGET = re.compile(r"^(?:@\w+\s+)?(?:q|#)([1-9][0-9]{0,8})(?:\s*:\s*|\s+)(.+)$", re.IGNORECASE | re.DOTALL)
@@ -258,7 +256,7 @@ class TelegramRelay:
 
         if text.startswith(("/start", "/help")):
             delivery = (
-                "Organizer replies are off. Questions stay in the demo inbox."
+                "Organizer replies are off. Questions stay in the local inbox."
                 if self.group_id is None
                 else "Unanswered questions can go to the organizer group."
             )
