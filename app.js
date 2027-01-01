@@ -35,7 +35,7 @@ function renderChat() {
   for (const m of state.messages) {
     const mine = m.sender === 'You'
     const item = el('div',null,mine?'msg you':'msg')
-    if (!mine) item.append(el('b',m.sender === 'HackNiche'?'HackNiche Bot':m.sender+' · Organizer'))
+    if (!mine) item.append(el('b',m.sender === 'HackNiche'?'Hackline':m.sender+' · Organizer'))
     const p = el('p')
     if (m.url) appendSourcedText(p,m.body)
     else p.textContent = m.body
@@ -124,7 +124,7 @@ function renderInbox() {
     tab.querySelector('b').textContent = i===3?state.filtered:groups[i].length
   })
   $('jump').textContent = 'Inbox ('+open.length+') ↓'
-  document.title = (open.length?'('+open.length+') ':'')+document.querySelector('h1').textContent+' · Relay'
+  document.title = (open.length?'('+open.length+') ':'')+document.querySelector('h1').textContent+' · Hackline'
   const list = $('tickets')
   const focused = document.activeElement.id
   list.replaceChildren()
@@ -229,7 +229,7 @@ function renderInbox() {
     'Claim an open question to reply as '+owner+'.',
     'Answered questions will appear here.'
   ][active],'hint'))
-  else if(active===0) list.append(el('p','Only the organizer who claims a question can reply.','hint'))
+  else if(active===0) list.append(el('p','Claim a question here to try an organizer reply. In Telegram, the first valid reply wins.','hint'))
 }
 async function request(path='/state',data) {
   const seq = ++generation
@@ -242,11 +242,13 @@ async function request(path='/state',data) {
     state = next
     $('engine').textContent = (state.semantic?'MiniLM running on device':'Rules only · Model offline')+' · No live messages'
     if (!old) {
+      $('question').disabled = false
+      if (state.publicDemo) document.querySelector('a[href="/ops"]')?.remove()
       const edition = state.preview ? 'HackNiche 5.0' : 'HackNiche 4.0'
       document.querySelector('h1').textContent = edition
       $('question').placeholder = 'Ask about '+edition+'…'
       $('editionNote').textContent = state.preview
-        ? 'Upcoming edition preview · 4.0 sample data'
+        ? '4.0 sample data · 5.0 details unconfirmed'
         : '25–26 March 2026 · Historical demo'
       if (state.preview) {
         $('sourceTitle').textContent = 'Sources for the 5.0 preview'
@@ -275,7 +277,7 @@ async function request(path='/state',data) {
     }
     return true
   } catch (err) {
-    toast(err.message==='Failed to fetch'?'Local server unavailable. Reconnecting…':err.message)
+    toast(err.message==='Failed to fetch'?'Connection lost. Try again shortly.':err.message)
     return false
   }
 }
@@ -292,10 +294,16 @@ tabs.forEach((tab,i)=>tab.onclick=()=>{active=i;if(state)renderInbox()})
 $('person').onchange = renderInbox
 $('sources').onclick = ()=>$('archive').showModal()
 $('close').onclick = ()=>$('archive').close()
+let refreshTimer
 async function poll() {
-  await request()
-  setTimeout(poll,1500)
+  clearTimeout(refreshTimer)
+  if (document.hidden && state?.publicDemo) return
+  const ok = await request()
+  if (!ok || !state?.publicDemo) refreshTimer = setTimeout(poll,ok ? 1500 : 5000)
 }
+document.addEventListener('visibilitychange',()=>{
+  if (state?.publicDemo && !document.hidden) poll()
+})
 poll()
 
 function externalLink(label, url) {
@@ -402,7 +410,7 @@ testForm.onsubmit=async event=>{
     $('samples').hidden=true
     $('history').append(el('p',turns.length+'. '+turns.at(-1)))
     const pair=el('div',null,'pair')
-    for(const [title,fact] of [[state?.preview?'4.0 rules':'Original rules',result.old],[state?.preview?'Relay · 5.0 preview':'Relay',result.current]]) {
+    for(const [title,fact] of [[state?.preview?'4.0 rules':'Original rules',result.old],[state?.preview?'Hackline · 5.0 preview':'Hackline',result.current]]) {
       const part=el('section')
       const action = fact===result.current && result.decision.flag
         ? (result.decision.route==='Priority'?'Priority report':'Filter without alert') : 'Send to organizers'

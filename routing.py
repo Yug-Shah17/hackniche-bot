@@ -172,7 +172,7 @@ def context_answer(q, previous):
             .split()
         )
         places = [ranks[w] for w in tokens if w in ranks]
-        framing_words = "so then and what how about for the one in place position gets does much did would they get take home if i we finish came prize money is it instead winner win receive earn"
+        framing_words = "so then and what how about for the one in place position gets does much did would they get take home if i we finish came prize money is it instead winner win receive earn big rupees cash worth amount team coming"
         framing = set(framing_words.split())
         # A bare ordinal can refer back to a round even after a topic switch.
         rank_detail = re.search(
@@ -193,6 +193,18 @@ def context_answer(q, previous):
                 *fact[3:],
             )
     if topic == "Team size":
+        ordinals = {
+            "second": "2",
+            "third": "3",
+            "fourth": "4",
+            "fifth": "5",
+            "sixth": "6",
+        }
+        q = re.sub(
+            r"\b(second|third|fourth|fifth|sixth) (?:person|member|teammate)\b",
+            lambda match: ordinals[match[1]],
+            q,
+        )
         parts = q.split()
         counts = {
             "one": 1,
@@ -209,7 +221,7 @@ def context_answer(q, previous):
             for w in parts
             if w in counts or w.isdigit()
         ]
-        permitted_words = "and what how about if there are were we re just only of us instead could can that work would be allowed fit join as together people members friends a team guys then with is okay ok enough too many"
+        permitted_words = "and what how about if there are were we re just only of us instead could can that work would be allowed fit join as together people members friends a team guys then with is okay ok enough too many a squeeze in accommodate include add"
         permitted = set(permitted_words.split())
         if (
             len(numbers) == 1

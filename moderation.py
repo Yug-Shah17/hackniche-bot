@@ -34,6 +34,9 @@ CALL_TO_BUY = re.compile(
     r"\b(?:dm|msg|ping|inbox|for sale|cheap|half price|buyers|selling|limited slots)\b"
 )
 INCIDENT = re.compile(
+    r"\b(?:(?:need|send|call|get) (?:a |the )?(?:medic|paramedic)|(?:trouble|difficulty) breathing|"
+    r"(?:struggling|unable) to breathe|(?:can t|cannot) breathe|"
+    r"(?:keeps? |is |was )touching (?:me|us|my friend|my teammate)|touched me without consent)\b|"
     r"\b(?:photos?|photograph\w*|recording|filming|videos?)\b.{0,60}\bwithout (?:my |our )?(?:consent|permission)\b|"
     r"\b(?:without (?:any |a )?badge|intruder|trespass\w*)\b.{0,80}\b(?:unplug\w*|tamper\w*|grab\w*|steal\w*)\b|"
     r"\b(?:call|called|caller|message|text|asked|demand\w*)\b.{0,65}\b(?:pay|transfer|send)\b.{0,70}"
@@ -44,9 +47,9 @@ INCIDENT = re.compile(
     r"\b(?:bol|keh|says?|wants?|needs?|wrote|texted)\b.{0,60}\b(?:otp|password|upi pin)\b|"
     r"\b(?:bullying|bullying kar|bully kar|mazaak uda)\b.{0,40}\b(?:me|my|our|rahe|raha|rahi)\b|"
     r"\b(?:(?:my|our|mere|meri) (?:teammate|team mate|team|friend|dost|partner)|mujhe)\b.{0,45}\b(?:bullied|bullying|mazaak uda)\b|"
-    r"\b(?:wires?|sockets?|plug|outlet|cables?|switchboard|extension (?:cord|board)|power strip)\b.{0,60}\b(?:sparks?|sparking|smoke|smoking|burning|exposed)\b|"
+    r"\b(?:wires?|sockets?|plug|outlet|cables?|switchboard|(?:charging|power) board|extension (?:cord|board)|power strip)\b.{0,60}\b(?:sparks?|sparking|smoke|smoking|burning|exposed)\b|"
     r"\b(?:live|bare) wires?\b.{0,50}\b(?:sticking out|hanging|exposed|floor|ground|desk|loose)\b|"
-    r"\b(?:sparks?|sparking|smoke|smoking|burning|exposed)\b.{0,60}\b(?:wires?|sockets?|plug|outlet|cables?|switchboard|extension (?:cord|board)|power strip)\b|"
+    r"\b(?:sparks?|sparking|smoke|smoking|burning|exposed)\b.{0,60}\b(?:wires?|sockets?|plug|outlet|cables?|switchboard|(?:charging|power) board|extension (?:cord|board)|power strip)\b|"
     r"\bfake (?:insta\w*|instagram|whatsapp|telegram|site|page|link)\b.{0,90}\b(?:pay|upi|qr|money|fee|rs|rupees|deposit|otp|password)\b"
 )
 DEVANAGARI_INCIDENT = re.compile(
@@ -64,6 +67,8 @@ DEVANAGARI_EVENT = re.compile(
     r"(?:हैकथॉन|हैकाथॉन|hackniche|ऑर्गनाइज़र|रजिस्ट्रेशन|प्रोजेक्ट|हॉल|कैंपस|लैब|ऑडिटोरियम|मेन\s*गेट)"
 )
 DISTRACTION = re.compile(
+    r"\b(?:recipe for|horoscope for|today s horoscope)\b|"
+    r"^(?:please )?(?:write|compose|generate) (?:me )?(?:a |an )?(?:funny |short )?(?:poem|song|story)\b|"
     r"\b(?:netflix|horoscope|retrograde|world cup|movies?|films?|flick)\b.{0,70}"
     r"\b(?:watching|watch|weird|won|winner|score|recommendations?)\b|"
     r"\b(?:watch|watching|won|winner|score|recommend)\b.{0,45}\b(?:netflix|world cup|movies?|films?)\b|"
@@ -97,6 +102,9 @@ REPORT = re.compile(
     r"(?:i|we) (?:will|ll|am going to) (?:kill|hurt|attack))\b"
 )
 PROMO = re.compile(
+    r"\b(?:flash sale|buy (?:insta|instagram|youtube) (?:followers|likes|views)|cheap custom designs?)\b.{0,90}\b(?:dm|message me|rates|prices|inbox|order)\b|"
+    r"\bforward this to \d+ (?:friends|groups?|people)\b.{0,45}\b(?:win|claim)\b|"
+    r"\b(?:buy (?:more )?(?:followers|likes|subscribers)|paid promos?|crypto giveaway|selling discounted \w+)\b.{0,80}\b(?:dm|order|rates|text me|claim|send this|available)\b|"
     r"\b(?:(?:dm|buy|purchase|order)\b.{0,45}\bleaked (?:exam |question )?papers?|"
     r"leaked (?:exam |question )?papers?\b.{0,80}\b(?:dm|buy|order|sale)|buy now|free cash|free money|double your money|(?:buy|invest in) crypto now|win a free (?:iphone|phone|gift card)|guaranteed (?:\d+x )?returns?|earn (?:money|cash|rs|\d+)|"
     r"(?:click|visit|open) (?:here|this link) (?:to |and )?(?:win|claim|earn)|"
@@ -246,7 +254,7 @@ def screen(text):
     similar = None if promo or abuse else semantic_flag(raw, q)
     # A generic alarm word pasted onto an ad is different from a report.
     incident_text = re.sub(
-        r"\b(?:project|prototype|app|system) (?:that |which )?(?:detects?|identifies|prevents|monitors) (?:exposed wires?|sparking cables?|bullying)\b",
+        r"\b(?:project|prototype|app|system|hack) (?:that |which )?(?:detects?|identifies|prevents|monitors) (?:exposed wires?|sparking cables?|bullying|smoke near sockets?)\b",
         "",
         q,
     )

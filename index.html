@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HackNiche · Relay</title>
+<title>HackNiche · Hackline</title>
 <link rel="stylesheet" href="/style.css">
 <script defer src="/app.js"></script>
 <svg hidden xmlns="http://www.w3.org/2000/svg">
@@ -11,23 +11,23 @@
 <symbol id="send" viewBox="0 0 24 24"><path d="M3 4l18 8-18 8 3-8zM6 12h15"/></symbol>
 <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14"/></symbol>
 </svg>
-<header><nav><strong><svg class="logo"><use href="#bubble"/></svg>Relay</strong><span class="mode">Local simulation</span><button id="labOpen">Try the AI</button><button id="team">GDG team</button><button id="sources"><svg><use href="#book"/></svg>Sources</button></nav></header>
+<header><nav><strong><svg class="logo" aria-hidden="true" viewBox="0 0 36 36"><path fill="currentColor" stroke="none" d="M2 10Q2 2 10 2H26Q34 2 34 10V22Q34 30 26 30H14L6 35V29Q2 27 2 22Z"/><path d="M11 10v12m14-12v12M11 16h5l4-4v8l4-4" stroke="white" stroke-width="3"/></svg>Hackline</strong><span class="mode">Simulator</span><button id="labOpen">Test AI</button><button id="team">GDG team</button><button id="sources"><svg><use href="#book"/></svg>Sources</button></nav></header>
 <main>
-<section class="banner"><div>GDG DJSCE &nbsp;×&nbsp; DJSCE Synapse</div><h1>HackNiche</h1><span id="editionNote">Loading demo…</span></section>
+<section class="banner"><div>Independent demo by Yug Shah</div><h1>HackNiche</h1><span id="editionNote">Loading the demo…</span></section>
 <div class="desk">
 <section class="panel">
-<div class="heading"><i><svg><use href="#bubble"/></svg></i><div><h2>Participant chat</h2><small>WhatsApp simulator · Sample chat</small></div><a id="jump" href="#inbox">Inbox ↓</a></div>
+<div class="heading"><i><svg><use href="#bubble"/></svg></i><div><h2>Participant chat</h2><small>Sample participant chat</small></div><a id="jump" href="#inbox">Inbox ↓</a></div>
 <div id="chat" role="log"></div>
-<div id="topics"></div>
-<form id="ask"><input id="question" placeholder="Ask about HackNiche…" maxlength="1000" required aria-label="Your question"><button aria-label="Send question"><svg><use href="#send"/></svg></button></form>
+<div id="topics" role="group" aria-label="Try a question"></div>
+<form id="ask"><input disabled id="question" placeholder="Ask about HackNiche…" maxlength="1000" required aria-label="Your question"><button aria-label="Send question"><svg><use href="#send"/></svg></button></form>
 </section>
 <section class="panel" id="inbox">
-<div class="heading"><i><svg><use href="#tray"/></svg></i><div><h2>Organizer inbox</h2><small>Shared by 5 organizers</small></div><select aria-label="Act as organizer" id="person"></select></div>
+<div class="heading"><i><svg><use href="#tray"/></svg></i><div><h2>Organizer inbox</h2><small>5 simulated organizers</small></div><select aria-label="Act as organizer" id="person"></select></div>
 <div id="tabs"><button>Open <b></b></button><button>Mine <b></b></button><button>Resolved <b></b></button><button>Filtered <b></b></button></div>
 <div id="tickets"></div>
 </section>
 </div>
-<footer><span id="engine">Checking local engine…</span> <a href="/ops">Agent dashboard</a> <span>Use fictional details only</span></footer>
+<footer><span id="engine">Checking local engine…</span> <a href="/ops">Agent dashboard</a> <span>Demo only · Use fictional details</span></footer>
 </main>
 <dialog id="archive"><button id="close">Close</button><h2 id="sourceTitle">Archive sources</h2>
 <p id="evidenceNote">HackNiche 4.0 ended in March 2026. Each FAQ answer links to its evidence.</p>
@@ -48,7 +48,7 @@
 <dialog id="lab" aria-labelledby="labTitle">
 <button id="labClose" aria-label="Close comparison">Close</button>
 <h2 id="labTitle">Test a question</h2>
-<p id="comparisonNote">Compare the original rules with Relay. This test stays out of the chat and inbox.</p>
+<p id="comparisonNote">Compare the original rules with Hackline. This test stays out of the chat and inbox.</p>
 <div id="samples">
 <button>Do I need a partner to compete?</button>
 <button>Whose intellectual property is the finished product?</button>

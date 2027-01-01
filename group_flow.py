@@ -9,6 +9,8 @@ MEMBERS = frozenset(f"org{number}" for number in range(1, 6))
 HELP = "Reply to the question or type @bot Q2 followed by your answer. Nothing was forwarded."
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS wa_telegram_route(
+ ticket INTEGER PRIMARY KEY REFERENCES messages(id), group_id INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS group_posts(
  serial INTEGER PRIMARY KEY AUTOINCREMENT,
  ticket INTEGER UNIQUE NOT NULL REFERENCES tickets(id),
@@ -33,6 +35,27 @@ REFERENCE = re.compile(r"\bq\s*\d|#|@\s*bot\b", re.IGNORECASE)
 
 def enabled():
     return os.getenv("WA_GROUP_DEMO") == "1"
+
+
+def telegram_bridge():
+    if enabled() or os.getenv("TELEGRAM_WA_BRIDGE") != "1":
+        return None, frozenset()
+    group = os.getenv("TELEGRAM_GROUP_ID", "")
+    members = [s.strip() for s in os.getenv("TELEGRAM_ORGANIZER_IDS", "").split(",")]
+    single_test = (
+        os.getenv("HACKLINE_PRIVATE_TEST") == "1"
+        and os.getenv("HACKLINE_SINGLE_ORGANIZER_TEST") == "1"
+    )
+    expected = 1 if single_test else 5
+    if (
+        not re.fullmatch(r"-[1-9][0-9]{0,17}", group)
+        or len(members) != expected
+        or len(set(members)) != expected
+        or not all(re.fullmatch(r"[1-9][0-9]{0,17}", m) for m in members)
+        or (single_test and not re.fullmatch(r"[1-9][0-9]{6,14}", os.getenv("WA_TEST_RECIPIENT", "")))
+    ):
+        return None, frozenset()
+    return int(group), frozenset(map(int, members))
 
 
 def parse_answer(text, quoted):

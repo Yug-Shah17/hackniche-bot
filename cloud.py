@@ -20,6 +20,14 @@ def challenge(query, token):
 
 
 @dataclass(frozen=True)
+class DirectEvent:
+    external: str
+    sender: str
+    text: str
+    timestamp: int | None
+
+
+@dataclass(frozen=True)
 class GroupEvent:
     external: str
     sender: str
@@ -58,7 +66,11 @@ def incoming(raw, signature, secret, phone):
                             continue
                     yield GroupEvent(external, sender, group, body, quote)
                 else:
-                    yield external, sender, body
+                    stamp = str(msg.get("timestamp", ""))
+                    timestamp = (
+                        int(stamp) if re.fullmatch(r"[0-9]{1,11}", stamp) else None
+                    )
+                    yield DirectEvent(external, sender, body, timestamp)
 
 
 def send(phone, recipient, body, version, token, transport=urlopen):

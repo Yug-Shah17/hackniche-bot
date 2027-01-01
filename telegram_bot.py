@@ -22,9 +22,10 @@ CREATE TABLE IF NOT EXISTS tg_group_posts(
 """
 
 WELCOME = (
-    "HackNiche 5.0 preview · 4.0 sample data\n"
-    "Ask any HackNiche question (team size, prizes, schedule, venue, rules, sponsors, rounds). "
-    "Unverified or personal questions are forwarded to the organizers."
+    "Hackline · HackNiche 5.0 preview · 4.0 sample data\n"
+    "Independent demo by Yug Shah. No 5.0 details are confirmed.\n"
+    "Try “Team size”, then “What about five?” or ask who organized HackNiche. "
+    "Use fictional details only."
 )
 
 TARGET = re.compile(r"^(?:@\w+\s+)?(?:q|#)([1-9][0-9]{0,8})(?:\s*:\s*|\s+)(.+)$", re.IGNORECASE | re.DOTALL)
@@ -37,7 +38,7 @@ def telegram_api(token, method, payload=None, transport=urlopen):
     with transport(req, timeout=35) as resp:
         body = json.load(resp)
     if not body.get("ok"):
-        raise RuntimeError(f"Telegram API error on {method}: {body}")
+        raise RuntimeError(f"Telegram API error on {method}")
     return body["result"]
 
 
@@ -84,18 +85,22 @@ class TelegramRelay:
     def publish_open_tickets(self):
         if self.group_id is None:
             return []
+        bridge, _ = group_flow.telegram_bridge()
+        destination = bridge if self.group_id == bridge else None
         with closing(sqlite3.connect(server.DB, timeout=8)) as db:
             rows = db.execute(
                 """SELECT t.id, m.body, i.priority
                    FROM tickets t
                    JOIN messages m ON m.id=t.id
                    JOIN intake i ON i.id=t.id
-                   WHERE m.guest LIKE 'tg:%'
+                   LEFT JOIN wa_telegram_route w ON w.ticket=t.id
+                   WHERE (m.guest LIKE 'tg:%' OR w.group_id=?)
                    AND i.held IS NULL
                    AND t.owner IS NULL
                    AND t.reply IS NULL
                    AND t.id NOT IN (SELECT ticket FROM tg_group_posts)
-                   ORDER BY i.priority DESC, t.id ASC"""
+                   ORDER BY i.priority DESC, t.id ASC""",
+                (destination,),
             ).fetchall()
         posted = []
         for ticket_id, raw_body, priority in rows:
@@ -104,19 +109,27 @@ class TelegramRelay:
                 if priority
                 else group_flow.public_question(raw_body)
             )
-            with closing(sqlite3.connect(server.DB, timeout=8)) as db:
-                nxt = db.execute("SELECT coalesce(max(serial), 0) + 1 FROM tg_group_posts").fetchone()[0]
+            with closing(sqlite3.connect(server.DB, timeout=8)) as db, db:
+                db.execute("BEGIN IMMEDIATE")
+                reserved = db.execute(
+                    """INSERT OR IGNORE INTO tg_group_posts(ticket, tg_msg_id, body)
+                       SELECT t.id, -t.id, ? FROM tickets t JOIN intake i USING(id)
+                       WHERE t.id=? AND i.held IS NULL AND t.owner IS NULL AND t.reply IS NULL""",
+                    (text, ticket_id),
+                )
+                if not reserved.rowcount:
+                    continue
+                nxt = reserved.lastrowid
             prefix = "PRIORITY " if priority else ""
             msg = self.send(
                 self.group_id,
-                f"{prefix}Q{nxt} · {text}\n(Swipe-reply to this message or type Q{nxt} <answer>)",
+                f"{prefix}Q{nxt} · {text}\nReply here or type @bot Q{nxt} <answer>.",
             )
             tg_msg_id = int(msg["message_id"])
             with closing(sqlite3.connect(server.DB, timeout=8)) as db, db:
-                db.execute("BEGIN IMMEDIATE")
                 db.execute(
-                    "INSERT OR IGNORE INTO tg_group_posts(serial, ticket, tg_msg_id, body) VALUES(?, ?, ?, ?)",
-                    (nxt, ticket_id, tg_msg_id, text),
+                    "UPDATE tg_group_posts SET tg_msg_id=? WHERE serial=?",
+                    (tg_msg_id, nxt),
                 )
             posted.append((nxt, ticket_id, tg_msg_id))
         return posted
@@ -142,44 +155,84 @@ class TelegramRelay:
         if not answer_body or (serial is None and reply_to is None):
             return
         if not 1 <= len(answer_body) <= 1000:
-            self.send(self.group_id, "Answer must be between 1 and 1000 characters.", reply_to=msg_id)
+            self.send(
+                self.group_id,
+                "Answer must be between 1 and 1000 characters.",
+                reply_to=msg_id,
+            )
             return
 
         with closing(sqlite3.connect(server.DB, timeout=8)) as db, db:
             db.execute("BEGIN IMMEDIATE")
-            if reply_to is not None and serial is None:
-                row = db.execute(
-                    """SELECT g.serial, t.id, m.guest, t.owner, t.reply, i.held
-                       FROM tg_group_posts g
-                       JOIN tickets t ON t.id=g.ticket
-                       JOIN messages m ON m.id=t.id
-                       JOIN intake i ON i.id=t.id
-                       WHERE g.tg_msg_id=?""",
-                    (int(reply_to),),
-                ).fetchone()
-            else:
-                row = db.execute(
-                    """SELECT g.serial, t.id, m.guest, t.owner, t.reply, i.held
-                       FROM tg_group_posts g
-                       JOIN tickets t ON t.id=g.ticket
-                       JOIN messages m ON m.id=t.id
-                       JOIN intake i ON i.id=t.id
-                       WHERE g.serial=?""",
-                    (serial,),
-                ).fetchone()
+            row = db.execute(
+                """SELECT g.serial, t.id, m.guest, t.owner, t.reply, i.held, w.group_id
+                   FROM tg_group_posts g
+                   JOIN tickets t ON t.id=g.ticket
+                   JOIN messages m ON m.id=t.id
+                   JOIN intake i ON i.id=t.id
+                   LEFT JOIN wa_telegram_route w ON w.ticket=t.id
+                   WHERE g.tg_msg_id>0 AND (? IS NULL OR g.tg_msg_id=?)
+                   AND (? IS NULL OR g.serial=?)""",
+                (reply_to, reply_to, serial, serial),
+            ).fetchone()
             if not row:
-                if serial is not None:
-                    self.send(self.group_id, f"Unknown question Q{serial}.", reply_to=msg_id)
                 return
-            num, ticket_id, guest, owner, reply, held = row
-            if owner or reply or held:
-                self.send(self.group_id, f"Q{num} is already answered. Nothing was forwarded.", reply_to=msg_id)
+            num, ticket_id, guest, owner, reply, held, destination = row
+            if not guest.startswith("tg:"):
+                bridge, members = group_flow.telegram_bridge()
+                if (
+                    bridge is None
+                    or bridge != self.group_id
+                    or destination != bridge
+                    or sender.get("id") not in members
+                    or sender.get("is_bot")
+                    or message.get("sender_chat")
+                ):
+                    return
+                try:
+                    parsed = group_flow.parse_answer(text, reply_to is not None)
+                except ValueError:
+                    return
+                if not parsed or parsed[0] != serial or parsed[1].startswith("@"):
+                    return
+                answer_body = parsed[1]
+            if held:
                 return
-            rid = server.post(db, guest, f"{organizer} · Q{num}", answer_body)
-            db.execute("UPDATE tickets SET owner=?, reply=? WHERE id=?", (organizer, rid, ticket_id))
+            if not owner and not reply:
+                rid = server.post(db, guest, f"{organizer} · Q{num}", answer_body)
+                db.execute(
+                    "UPDATE tickets SET owner=?, reply=? WHERE id=?",
+                    (organizer, rid, ticket_id),
+                )
 
-        self.flush_tg_outbox()
-        self.send(self.group_id, f"Q{num} answered by {organizer} and delivered to participant.", reply_to=msg_id)
+        if owner or reply:
+            self.send(
+                self.group_id,
+                f"Q{num} is already answered or assigned. Nothing was forwarded.",
+                reply_to=msg_id,
+            )
+            return
+        if guest.startswith("tg:"):
+            self.flush_tg_outbox()
+            status = "sent to Telegram"
+        else:
+            private_single = (
+                os.getenv("HACKLINE_PRIVATE_TEST") == "1"
+                and os.getenv("HACKLINE_SINGLE_ORGANIZER_TEST") == "1"
+            )
+            accepted = dict(server.flush_outbox(
+                recipient_filter=os.getenv("WA_TEST_RECIPIENT", "") if private_single else None
+            ))
+            status = (
+                "accepted by WhatsApp"
+                if rid in accepted
+                else "saved, delivery pending review"
+            )
+        self.send(
+            self.group_id,
+            f"Q{num} answered by {organizer} · {status}.",
+            reply_to=msg_id,
+        )
 
     def handle_update(self, update):
         message = update.get("message")
@@ -192,7 +245,11 @@ class TelegramRelay:
         if not text:
             return
 
-        if self.group_id is not None and chat_id == self.group_id:
+        if (
+            self.group_id is not None
+            and chat_id == self.group_id
+            and chat_type in {"group", "supergroup"}
+        ):
             self.handle_group_message(message)
             return
 
@@ -200,7 +257,12 @@ class TelegramRelay:
             return
 
         if text.startswith(("/start", "/help")):
-            self.send(chat_id, WELCOME)
+            delivery = (
+                "Organizer replies are off. Questions stay in the demo inbox."
+                if self.group_id is None
+                else "Unanswered questions can go to the organizer group."
+            )
+            self.send(chat_id, f"{WELCOME}\n{delivery}")
             return
 
         guest = f"tg:{chat_id}"
@@ -209,24 +271,48 @@ class TelegramRelay:
         self.flush_tg_outbox()
         self.publish_open_tickets()
 
-    def poll_forever(self):
+    def poll_forever(self, *, active=None):
         offset = None
         print("Telegram Relay polling started.", flush=True)
-        while True:
+        while active is None or active():
             try:
                 payload = {"timeout": 25, "allowed_updates": ["message"]}
                 if offset is not None:
                     payload["offset"] = offset
                 updates = self.api("getUpdates", payload)
                 for upd in updates:
+                    if active is not None and not active():
+                        return
                     offset = upd["update_id"] + 1
                     try:
                         self.handle_update(upd)
-                    except (OSError, ValueError, KeyError, TypeError, RuntimeError, sqlite3.Error) as exc:
-                        print(f"Telegram update error: {exc}", file=sys.stderr, flush=True)
+                    except (
+                        OSError,
+                        ValueError,
+                        KeyError,
+                        TypeError,
+                        RuntimeError,
+                        sqlite3.Error,
+                    ) as exc:
+                        print(
+                            f"Telegram update error: {type(exc).__name__}",
+                            file=sys.stderr,
+                            flush=True,
+                        )
                 self.flush_tg_outbox()
-            except (URLError, TimeoutError, RuntimeError, OSError) as exc:
-                print(f"Telegram poll error: {exc}", file=sys.stderr, flush=True)
+                self.publish_open_tickets()
+            except (
+                URLError,
+                TimeoutError,
+                RuntimeError,
+                OSError,
+                sqlite3.Error,
+            ) as exc:
+                print(
+                    f"Telegram poll error: {type(exc).__name__}",
+                    file=sys.stderr,
+                    flush=True,
+                )
                 time.sleep(3)
 
 

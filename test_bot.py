@@ -198,6 +198,40 @@ class BotTests(unittest.TestCase):
         self.assertEqual(chat[-1]["sender"], winner)
         self.assertEqual(chat[-1]["body"], "We will check.")
 
+    @patch.dict("os.environ", RELAY_PUBLIC_DEMO="1", WA_SEND="1")
+    def test_public_sessions_isolate_private_messages_and_actions(self):
+        server.execute("/webhook", [("private", "12345", "Can I bring a pet?")])
+
+        def visit(path, cookie="", data=None):
+            req = Request(
+                self.base + path,
+                None if data is None else json.dumps(data).encode(),
+                {"Content-Type": "application/json", "Cookie": cookie},
+            )
+            with urlopen(req, timeout=5) as res:
+                return json.load(res), res.headers.get("Set-Cookie", "").split(";")[0]
+
+        first, cookie = visit("/state")
+        self.assertNotIn("Can I bring a pet?", json.dumps(first))
+        self.assertTrue(cookie)
+        ask, _ = visit("/ask", cookie, {"body": "Can I bring my parrot?"})
+        ticket = next(t for t in ask["tickets"] if "parrot" in t["body"])
+        self.assertIn("parrot", json.dumps(visit("/state", cookie)[0]))
+        second, other = visit("/state")
+        self.assertNotEqual(cookie, other)
+        self.assertNotIn("parrot", json.dumps(second))
+        action = {"owner": "Dev", "id": ticket["id"]}
+        with patch.object(server, "flush_outbox") as flush:
+            visit("/claim", cookie, action)
+            visit("/reply", cookie, {**action, "body": "Demo reply"})
+            flush.assert_not_called()
+        real = server.execute("/state", {})
+        self.assertEqual(len(real["tickets"]), 1)
+        self.assertIsNone(real["tickets"][0]["owner"])
+        self.assertNotIn("Demo reply", json.dumps(real))
+        self.assertEqual(self.call("/ops.json")[0], 403)
+        self.assertEqual(self.call("/ops")[0], 403)
+
     def test_local(self):
         self.assertEqual(self.call("/ask", {"body": "   "})[0], 400)
         state = self.call("/ask", {"body": "Registration"})[1]

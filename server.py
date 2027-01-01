@@ -1,12 +1,16 @@
 import json
 import os
 import re
+import secrets
 import sqlite3
 import sys
 import time
-from contextlib import closing
+from collections import OrderedDict
+from contextlib import closing, nullcontext
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Lock
+from urllib.error import HTTPError
 from urllib.parse import parse_qsl, urlsplit
 
 import approvals
@@ -55,6 +59,7 @@ def resolve(question, previous, db=None):
 
 PEOPLE = ["Mira", "Kabir", "Aanya", "Dev", "Riya"]
 GUEST = "local"
+WA_WINDOW_SECONDS = 24 * 60 * 60
 WAIT = "I couldn’t verify that for HackNiche 4.0. I’ve passed your question to the organizers."
 FILES = {
     "/ops": ("ops.html", "text/html"),
@@ -68,8 +73,14 @@ FILES = {
 }
 
 
-def initialize(sample=False):
-    with closing(sqlite3.connect(DB)) as db:
+def connection(existing):
+    if existing is not None:
+        return nullcontext(existing)
+    return closing(sqlite3.connect(DB, timeout=8))
+
+
+def initialize(sample=False, *, session=None):
+    with connection(session) as db:
         db.executescript("""
         CREATE TABLE IF NOT EXISTS messages(
           id INTEGER PRIMARY KEY, guest TEXT, sender TEXT, body TEXT, stamp INTEGER,
@@ -80,6 +91,10 @@ def initialize(sample=False):
           id INTEGER PRIMARY KEY REFERENCES messages(id), owner TEXT, reply INTEGER);
         CREATE TABLE IF NOT EXISTS outbox(
           id INTEGER PRIMARY KEY REFERENCES messages(id), recipient TEXT, body TEXT);
+        CREATE TABLE IF NOT EXISTS wa_windows(
+          recipient TEXT PRIMARY KEY, last_inbound INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS wa_attempts(
+          id INTEGER PRIMARY KEY REFERENCES outbox(id), started INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS outbox_sent(
           id INTEGER PRIMARY KEY REFERENCES outbox(id), remote TEXT);
         """)
@@ -103,11 +118,16 @@ def post(db, guest, sender, body, url=None, label=None, external=None):
             if PREVIEW
             else "HackNiche 4.0 archive"
         )
-        text = f"{edition} · {sender}\n{body}"
-        if url:
-            text += f"\n{label} — {url}\nReply HUMAN within 15 minutes for organizer review."
-        elif label:
-            text += f"\n{label}\nReply HUMAN within 15 minutes for organizer review."
+        name = (
+            "Hackline"
+            if PREVIEW and sender == "HackNiche"
+            else sender
+        )
+        text = f"{edition} · {name}\n{body}"
+        if url or label:
+            text += f"\n{label} — {url}" if url else f"\n{label}"
+            if os.getenv("HACKLINE_PRIVATE_TEST") != "1":
+                text += "\nReply HUMAN within 15 minutes for organizer review."
         db.execute("INSERT INTO outbox VALUES(?,?,?)", (mid, guest, text))
     return mid
 
@@ -122,15 +142,13 @@ def handoff(db, guest, mid, info, challenge=False):
     elif reason == moderation.UPDATE:
         body = "I’ve added this update to your open report."
     elif reason == moderation.REPEAT:
-        body = (
-            "That question is already with the organizers. You’ll get their reply here."
-        )
+        body = "That question is already in the organizers’ queue."
     elif reason == moderation.OVERFLOW:
         body = "You have several recent questions. I’ve saved this one for review. You can still ask FAQs."
     elif reason:
         body = "This message was filtered. Ask a specific HackNiche question or describe what happened if you’re reporting a problem."
     elif challenge:
-        body = "I’ve sent your question to the organizers for a second look."
+        body = "I’ve queued your question for the organizers to review."
     else:
         body = preview.WAIT if PREVIEW else WAIT
     if reason:
@@ -143,10 +161,26 @@ def handoff(db, guest, mid, info, challenge=False):
     # A flood should not produce a flood of outgoing WhatsApp acknowledgements.
     if guest != GUEST and not notify:
         return None
+    if guest != GUEST and os.getenv("HACKLINE_PRIVATE_TEST") == "1" and (
+        not reason or reason in {moderation.PRIORITY, moderation.OVERFLOW}
+    ):
+        body = (
+            "I saved this question locally for the private test group."
+            if (
+                guest.startswith("tg:") and os.getenv("HACKLINE_PRIVATE_TG_GROUP") == "1"
+            ) or (
+                guest == os.getenv("WA_TEST_RECIPIENT")
+                and os.getenv("HACKLINE_SINGLE_ORGANIZER_TEST") == "1"
+                and group_flow.telegram_bridge()[0] is not None
+            )
+            else "I saved this question locally for the demo. No organizer was notified."
+        )
+        if reason == moderation.PRIORITY:
+            body += " For urgent help, contact someone on site directly."
     return post(db, guest, "HackNiche", f"Q{number} · {body}" if number else body)
 
 
-def ask(db, question, guest=GUEST, external=None):
+def ask(db, question, guest=GUEST, external=None, inbound_at=None):
     if (
         external
         and db.execute(
@@ -170,6 +204,42 @@ def ask(db, question, guest=GUEST, external=None):
             "topic": json.loads(last[3] or "{}").get("topic"),
         }
     mid = post(db, guest, "You", question, external=external)
+    if (
+        guest.isdigit()
+        and inbound_at is not None
+        and 0 <= time.time() - inbound_at < WA_WINDOW_SECONDS
+    ):
+        db.execute(
+            """INSERT INTO wa_windows VALUES(?,?)
+               ON CONFLICT(recipient) DO UPDATE SET
+               last_inbound=max(last_inbound,excluded.last_inbound)""",
+            (guest, inbound_at),
+        )
+        group_id, _ = group_flow.telegram_bridge()
+        private_single = (
+            os.getenv("HACKLINE_PRIVATE_TEST") == "1"
+            and os.getenv("HACKLINE_SINGLE_ORGANIZER_TEST") == "1"
+        )
+        if PREVIEW and group_id is not None and (
+            not private_single or guest == os.getenv("WA_TEST_RECIPIENT")
+        ):
+            db.execute("INSERT INTO wa_telegram_route VALUES(?,?)", (mid, group_id))
+    if (
+        PREVIEW
+        and (guest.isdigit() or guest.startswith("tg:"))
+        and moderation.fingerprint(question) in {"hi", "hello", "hey"}
+    ):
+        _, notify = moderation.admit(db, mid, "Chatter")
+        if notify:
+            post(
+                db,
+                guest,
+                "Hackline",
+                "Hi! I’m Hackline, an independent student demo by Yug Shah. "
+                "Ask me about team size, eligibility or registration. "
+                "I use HackNiche 4.0 examples. HackNiche 5.0 details are unconfirmed.",
+            )
+        return
     if guest != GUEST and re.fullmatch(
         r"(?:(?:ask|talk to|speak to|connect me to) (?:an? )?)?(?:human|organizer|organiser)(?: please)?",
         moderation.fingerprint(question),
@@ -198,7 +268,7 @@ def ask(db, question, guest=GUEST, external=None):
     db.execute("INSERT INTO decisions VALUES(?,?)", (response, json.dumps(info)))
 
 
-def compare(data):
+def compare(data, *, session=None):
     """Stateless sandbox. Never write a test chat or enqueue a message."""
     turns = data.get("turns")
     if not isinstance(turns, list) or not 1 <= len(turns) <= 6:
@@ -209,7 +279,7 @@ def compare(data):
         question = clean({"body": text})
         old = lookup(question, old_label)
         old_label = old[4] if old else None
-        with closing(sqlite3.connect(DB)) as db:
+        with connection(session) as db:
             current, info = resolve(question, previous, db)
         previous = prior(current)
     return {"old": prior(old), "current": previous, "decision": info}
@@ -222,8 +292,25 @@ def clean(data):
     return body.strip()
 
 
-def flush_outbox(transport=cloud.urlopen):
-    """Deliver unsent numeric-recipient outbox rows via WhatsApp Cloud API when WA_SEND=1."""
+def whatsapp_error_reason(exc):
+    if not isinstance(exc, HTTPError) or type(exc.code) is not int:
+        return type(exc).__name__
+    reason = f"HTTP {exc.code}"
+    try:
+        data = json.loads(exc.read(8192))
+        error = data.get("error", {}) if isinstance(data, dict) else {}
+        if isinstance(error, dict):
+            for label, key in (("code", "code"), ("subcode", "error_subcode")):
+                value = error.get(key)
+                if type(value) is int and 0 <= value <= 999999999:
+                    reason += f" {label} {value}"
+    except (OSError, ValueError, TypeError, AttributeError):
+        return reason
+    return reason
+
+
+def flush_outbox(transport=cloud.urlopen, *, recipient_filter=None):
+    """Reserve each eligible send before network I/O. Unconfirmed attempts need review."""
     if os.getenv("WA_SEND") != "1":
         return []
     phone = os.getenv("WA_PHONE_ID", "")
@@ -231,36 +318,54 @@ def flush_outbox(transport=cloud.urlopen):
     version = os.getenv("WA_API_VERSION", "v22.0")
     if not (phone and token):
         return []
+    sent = []
     with closing(sqlite3.connect(DB, timeout=8)) as db:
         rows = db.execute(
-            """SELECT id, recipient, body FROM outbox
-               WHERE id NOT IN (SELECT id FROM outbox_sent) ORDER BY id"""
+            """SELECT o.id, o.recipient, o.body FROM outbox o
+               JOIN wa_windows w ON w.recipient=o.recipient
+               WHERE o.id NOT IN (SELECT id FROM outbox_sent)
+               AND o.id NOT IN (SELECT id FROM wa_attempts)
+               AND w.last_inbound > ? ORDER BY o.id""",
+            (int(time.time()) - WA_WINDOW_SECONDS,),
         ).fetchall()
-    sent = []
-    for oid, recipient, body in rows:
-        if not recipient.isdigit():
-            continue
-        try:
-            remote = cloud.send(
-                phone, recipient, body, version, token, transport=transport
-            )
-        except (OSError, ValueError, KeyError, TypeError) as exc:
-            print(f"WhatsApp delivery failed for outbox {oid}: {exc}", file=sys.stderr, flush=True)
-            continue
-        with closing(sqlite3.connect(DB, timeout=8)) as db, db:
-            db.execute("BEGIN IMMEDIATE")
-            db.execute(
-                "INSERT OR IGNORE INTO outbox_sent(id, remote) VALUES(?, ?)",
-                (oid, str(remote)),
-            )
-        sent.append((oid, remote))
+        for oid, recipient, body in rows:
+            if not recipient.isdigit() or (
+                recipient_filter is not None and recipient != recipient_filter
+            ):
+                continue
+            with db:
+                db.execute("BEGIN IMMEDIATE")
+                now = int(time.time())
+                reserved = db.execute(
+                    """INSERT OR IGNORE INTO wa_attempts
+                       SELECT ?, ? FROM wa_windows WHERE recipient=?
+                       AND last_inbound > ? AND last_inbound <= ?""",
+                    (oid, now, recipient, now - WA_WINDOW_SECONDS, now),
+                ).rowcount
+            if not reserved:
+                continue
+            try:
+                remote = cloud.send(
+                    phone, recipient, body, version, token, transport=transport
+                )
+            except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
+                reason = whatsapp_error_reason(exc)
+                print(
+                    f"Review WhatsApp outbox {oid} before retry ({reason})",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                continue
+            with db:
+                db.execute("INSERT INTO outbox_sent VALUES(?, ?)", (oid, str(remote)))
+            sent.append((oid, remote))
     return sent
 
 
-def execute(route, data):
+def execute(route, data, *, session=None):
     if route == "/compare":
-        return compare(data)
-    with closing(sqlite3.connect(DB, timeout=8)) as db, db:
+        return compare(data, session=session)
+    with connection(session) as db, db:
         db.row_factory = sqlite3.Row
         db.execute("BEGIN" if route in ("/state", "/review") else "BEGIN IMMEDIATE")
         if route == "/review":
@@ -306,6 +411,8 @@ def execute(route, data):
                 if isinstance(event, cloud.GroupEvent):
                     if PREVIEW and group_flow.enabled():
                         group_flow.receive(db, event, post)
+                elif isinstance(event, cloud.DirectEvent):
+                    ask(db, event.text, event.sender, event.external, event.timestamp)
                 else:
                     external, guest, body = event
                     ask(db, body, guest, external)
@@ -339,6 +446,7 @@ def execute(route, data):
             ).fetchone()[0],
             "people": PEOPLE,
             "preview": PREVIEW,
+            "publicDemo": session is not None,
             "semantic": index() is not None,
             "topics": [x[0] for x in FAQ[:6]],
             "messages": [
@@ -371,7 +479,43 @@ def execute(route, data):
         }
 
 
+DEMO_COOKIE = "__Host-hackline"
+DEMO_SESSIONS = OrderedDict()
+DEMO_LOCK = Lock()
+
+
 class Handler(BaseHTTPRequestHandler):
+    session_cookie = None
+    recipient_filter = None
+
+    def browser_request(self, route, data):
+        if os.getenv("RELAY_PUBLIC_DEMO") != "1":
+            return execute(route, data)
+        token = next(
+            (
+                part.strip().partition("=")[2]
+                for part in self.headers.get("Cookie", "").split(";")
+                if part.strip().startswith(DEMO_COOKIE + "=")
+            ),
+            "",
+        )
+        with DEMO_LOCK:
+            now = time.monotonic()
+            while DEMO_SESSIONS and next(iter(DEMO_SESSIONS.values()))[0] <= now:
+                DEMO_SESSIONS.popitem(last=False)[1][1].close()
+            if token in DEMO_SESSIONS:
+                _, db = DEMO_SESSIONS.pop(token)
+            else:
+                if len(DEMO_SESSIONS) >= 32:
+                    DEMO_SESSIONS.popitem(last=False)[1][1].close()
+                token = secrets.token_urlsafe(32)
+                self.session_cookie = token
+                db = sqlite3.connect(":memory:", check_same_thread=False)
+                db.execute("PRAGMA max_page_count=512")
+                initialize(sample=True, session=db)
+            DEMO_SESSIONS[token] = (now + 1800, db)
+            return execute(route, data, session=db)
+
     def log_message(self, *args):
         pass  # Webhook verification URLs can contain tokens.
 
@@ -381,6 +525,11 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header("Content-Type", mime + "; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
+        if self.session_cookie:
+            self.send_header(
+                "Set-Cookie",
+                f"{DEMO_COOKIE}={self.session_cookie}; Path=/; Secure; HttpOnly; SameSite=Lax",
+            )
         self.send_header("Content-Length", str(len(value)))
         ancestors = (
             "'self' https://huggingface.co https://*.hf.space"
@@ -388,14 +537,19 @@ class Handler(BaseHTTPRequestHandler):
             else "'none'"
         )
         self.send_header(
-            "Content-Security-Policy", f"default-src 'self'; frame-ancestors {ancestors}"
+            "Content-Security-Policy",
+            f"default-src 'self'; frame-ancestors {ancestors}",
         )
         self.end_headers()
         self.wfile.write(value)
 
     def local(self):
+        if self.recipient_filter is not None:
+            return False
         if os.getenv("RELAY_PUBLIC_DEMO") == "1":
-            return True
+            return not urlsplit(self.path).path.startswith("/ops")
+        if self.server.server_address[0] != "127.0.0.1":
+            return False
         return self.headers.get("Host") in [
             f"{host}:{self.server.server_port}" for host in ("127.0.0.1", "localhost")
         ]
@@ -412,7 +566,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.local():
             return self.respond({}, 403)
         if url.path == "/state":
-            return self.respond(execute("/state", {}))
+            return self.respond(self.browser_request("/state", {}))
         if url.path == "/ops.json":
             return self.respond(orchestration.dashboard())
         if url.path in FILES:
@@ -437,6 +591,16 @@ class Handler(BaseHTTPRequestHandler):
                         os.environ["WA_PHONE_ID"],
                     )
                 )
+                if self.recipient_filter is not None:
+                    data = [
+                        event for event in data
+                        if isinstance(event, cloud.DirectEvent)
+                        and event.sender == self.recipient_filter
+                        and event.timestamp is not None
+                        and 0 <= time.time() - event.timestamp < WA_WINDOW_SECONDS
+                    ]
+                    if not data:
+                        return self.respond({})
             else:
                 if (
                     not self.local()
@@ -457,9 +621,17 @@ class Handler(BaseHTTPRequestHandler):
                     "/reply",
                 ):
                     raise ValueError
-            result = execute(self.path, data)
-            if self.path in ("/webhook", "/reply") and os.getenv("WA_SEND") == "1":
-                flush_outbox()
+            if self.path == "/webhook":
+                result = execute(self.path, data)
+            else:
+                result = self.browser_request(self.path, data)
+            if self.path == "/webhook" or (
+                self.path == "/reply" and os.getenv("RELAY_PUBLIC_DEMO") != "1"
+            ):
+                if self.recipient_filter is None:
+                    flush_outbox()
+                else:
+                    flush_outbox(recipient_filter=self.recipient_filter)
             self.respond(result)
         except PermissionError:
             self.respond({}, 403)
@@ -473,7 +645,7 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     configure(os.getenv("RELAY_EDITION", "5.0"))
-    initialize(sample=True)
+    initialize(sample=os.getenv("RELAY_PUBLIC_DEMO") != "1")
     host = os.getenv("HOST", "127.0.0.1")
     port = int(os.getenv("PORT", "8765"))
     httpd = ThreadingHTTPServer((host, port), Handler)

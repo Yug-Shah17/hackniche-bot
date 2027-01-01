@@ -78,6 +78,7 @@ TOPIC_WORDS = frozenset(
     "mentoring",
     "number",
     "people",
+    "size",
     "maximum",
     "minimum",
     "waiver",
@@ -179,6 +180,7 @@ def resolve(text, previous, _split=False):
     words = set(q.split())
     last = previous.get("topic")
     raw = normalize(text)
+    raw_words = set(raw.split())
 
     def unknown():
         return None, {
@@ -187,6 +189,68 @@ def resolve(text, previous, _split=False):
             "reason": "The archived facts do not cover this condition.",
         }
 
+    if re.search(
+        r"\b(?:weight(?:s|ing|age)?|percentage|percent|allocated|points? per)\b", raw
+    ) and re.search(
+        r"\b(?:judg\w*|scor\w*|evaluat\w*|innovation|feasibility|impact|criteria)\b",
+        raw,
+    ):
+        return unknown()
+    if preview.EDITION.search(raw) and re.search(
+        r"\b(?:confirm\w*|finali[sz]\w*|officially|actual|declare\w*|shortl\w*|definite\w*|guaranteed|announced)\b",
+        raw,
+    ):
+        return unknown()
+    if not last and (
+        re.fullmatch(r"(?:how many|how much)(?: do (?:we|i) need)?(?: exactly)?", raw)
+        or (
+            raw_words & {"it", "that", "this", "those", "they", "one", "two"}
+            and raw_words
+            <= UNSPECIFIED
+            | {
+                "fix",
+                "both",
+                "part",
+                "bring",
+                "friend",
+                "my",
+                "too",
+                "which",
+                "two",
+                "choose",
+                "close",
+                "exactly",
+                "s",
+                "limit",
+                "what",
+                "still",
+                "now",
+                "again",
+                "give",
+                "everyone",
+                "us",
+                "just",
+                "put",
+                "where",
+                "fine",
+                "change",
+                "need",
+                "have",
+                "second",
+                "explain",
+                "hey",
+                "or",
+                "they",
+                "them",
+                "could",
+                "you",
+                "one",
+            }
+        )
+    ):
+        if previous.get("body") in PROMPTS:
+            return unknown()
+        return clarify(PROMPT)
     if re.search(
         r"\b(?:printed cert\w*|hard copy|ppt round|tax(?:es|able|ation)?|tds|gst|deductions?|after (?:the )?deadline|online link|link to attend|zoom|exception|payment status|application status|winner names|who won|reissue\w*|replacement|wheelchair|allerg\w*|parents?|alag college\w*)\b",
         raw,
@@ -220,8 +284,19 @@ def resolve(text, previous, _split=False):
             return unknown()
         return clarify(PROMPT)
     if len(raw) <= 100:
-        tokens = set(raw.split()) - FILLERS
+        tokens = set(re.sub(r"\bcut ?off\b", "deadline", raw).split()) - FILLERS
+        if (
+            last != "Registration"
+            and "deadline" in tokens
+            and tokens
+            <= {"deadline", "when", "what", "there", "any", "was", "that", "it"}
+        ):
+            if previous.get("body") in PROMPTS:
+                return unknown()
+            return clarify(DEADLINE_PROMPT)
         for cue, allowed, prompt in CLARIFICATIONS:
+            if last in {"Schedule", "Registration"} and tokens & {"opening", "closing"}:
+                continue
             if last and tokens & {"time", "timing", "timings", "limit"}:
                 continue
             if tokens <= allowed and cue.search(raw):
@@ -243,6 +318,22 @@ def resolve(text, previous, _split=False):
             return clarify(
                 "Which requirement do you mean? Please name the step or document."
             )
+    position = re.sub(r"\b(?:hack ?niche ?4(?:\.0)?|4\.0)\b", "", raw).strip()
+    if last == "Prizes" and re.fullmatch(
+        r"(?:(?:what|and|n|for|about|the) )*(?:first|second|third|1st|2nd|3rd)",
+        position,
+    ):
+        position = re.sub(r"^n ", "and ", position) + " place"
+    if re.search(r"\b(?:prize|place|position|runner up)\b", position) and re.search(
+        r"\b(?:first|second|third|1st|2nd|3rd|runner up)\b", position
+    ):
+        prize = context_answer(position, {"topic": "Prizes"})
+        if prize:
+            return preview.describe(prize), {
+                "route": "Language match",
+                "topic": "Prizes",
+                "reason": "Matched one prize position in the archived breakdown.",
+            }
     topic = supported_topic(raw, q, last)
     if topic:
         return preview.describe(FACTS[topic]), {
@@ -540,7 +631,17 @@ def clarification(cue, words, prompt):
     return re.compile(cue), frozenset(words.split()), prompt
 
 
+DEADLINE_PROMPT = (
+    "Do you mean the registration deadline or the project submission deadline?"
+)
+
+
 CLARIFICATIONS = (
+    clarification(
+        r"\b(?:opening|closing) date\b",
+        "when was what about opening closing date",
+        "Do you mean the registration dates or the event dates?",
+    ),
     clarification(
         r"\b(?:timings?|time)\b",
         "bro exact iska ye yeh it its timing timings time what when rahega",
@@ -569,7 +670,7 @@ CLARIFICATIONS = (
     clarification(
         r"\bsubmission\b",
         "submission submit deadline for kab tak miss toh nahi when due date last",
-        "Do you mean the registration deadline or the project submission deadline?",
+        DEADLINE_PROMPT,
     ),
     clarification(
         r"\b(?:allow|ja sakta|ja sakti)\b",

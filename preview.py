@@ -12,7 +12,7 @@ EDITION = re.compile(
 INTRO = "This 5.0 preview uses 4.0 examples. I have no confirmed 5.0 details."
 PORTAL = "The 5.0 demo uses Devfolio. I don’t have a verified 5.0 registration link."
 DATES = "5.0 dates are unconfirmed here. These are 4.0 examples."
-WAIT = "I can’t confirm that for HackNiche 5.0. I’ve passed your question to the demo organizers."
+WAIT = "I can’t confirm that for HackNiche 5.0. I’ve saved your question for the demo organizers to review."
 
 
 def describe(fact):
