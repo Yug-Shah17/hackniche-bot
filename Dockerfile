@@ -20,4 +20,4 @@ ENV HOST=0.0.0.0 \
 
 EXPOSE 7860
 
-CMD ["sh", "-c", "if [ -n \"$TELEGRAM_BOT_TOKEN\" ]; then python telegram_bot.py & fi; exec python server.py"]
+CMD ["sh", "-c", "if [ \"${HACKLINE_ENABLE_TELEGRAM_WORKER:-0}\" = \"1\" ] && [ \"$RELAY_PUBLIC_DEMO\" != \"1\" ] && [ -n \"$TELEGRAM_BOT_TOKEN\" ]; then python telegram_bot.py & fi; exec python server.py"]
